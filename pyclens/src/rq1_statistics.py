@@ -230,7 +230,7 @@ def generate_statistics(data_dir, out_dir=None):
             shutil.rmtree(staging)
 
 
-def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native_dir=None):
+def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native_dir=None, graph_budget_seconds=1800):
     """One public RQ1 workflow; analysis stages and checkpoints are internal."""
     from rq1_enrichment import enrich
     root = Path(data_dir).resolve()
@@ -247,7 +247,7 @@ def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native
         inventory_report = work / "inventory"
         if not inventory_report.exists():
             generate_statistics(root, inventory_report)
-        analysis = enrich(root, inventory_report, work / "analysis", workers, entries_path, native_dir)
+        analysis = enrich(root, inventory_report, work / "analysis", workers, entries_path, native_dir, graph_budget_seconds)
         staging = Path(tempfile.mkdtemp(prefix=".rq1-statistics-", dir=destination.parent))
         try:
             shutil.copytree(inventory_report, staging, dirs_exist_ok=True)
@@ -260,6 +260,8 @@ def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native
             shutil.copyfile(work / "analysis/report/artifact_coverage.jsonl", staging / "artifact_coverage.jsonl")
             shutil.copyfile(work / "analysis/report/function_reachability.csv", staging / "function_reachability.csv")
             (staging / "summary.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+            from rq1_dimensions import build
+            build(staging, staging / "dimensions", corrected_graphs=bool(analysis["native_registry"]))
             staging.rename(destination)
             return report
         finally:
@@ -274,8 +276,10 @@ def main(argv=None):
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--entries", type=Path)
     parser.add_argument("--native-dir", type=Path)
+    parser.add_argument("--graph-budget-seconds", type=float, default=1800,
+                        help="Graph-analysis wall time per artifact (default: 1800; 0: unlimited)")
     args = parser.parse_args(argv)
-    print(json.dumps(run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir), indent=2))
+    print(json.dumps(run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir, args.graph_budget_seconds), indent=2))
     return 0
 
 

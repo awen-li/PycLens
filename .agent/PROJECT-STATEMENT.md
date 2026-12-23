@@ -5,7 +5,7 @@ distributed artifact independently and measure artifact-local source candidates.
 Cross-artifact source matching is optional/deferred; a companion sdist never
 makes a wheel locally source-present. The packaged `rq1-statistics` component
 is complete for this scope and has run over the validated inventory. See
-`pylens/RQ1_STATISTICS.md`. Loading eligibility remains unmeasured and must not
+`pyclens/RQ1_STATISTICS.md`. Loading eligibility remains unmeasured and must not
 be inferred from these counts. This clarification supersedes earlier references
 that make cross-artifact matching mandatory for primary inventory statistics.
 Subsequent clarification: cross-artifact **availability tables are mandatory**
@@ -91,7 +91,7 @@ explicit ambiguity, unsupported versions and failures. CPython 3.12 is verified
 against authored controls. Reachability traverses the call graph from all supplied module initializers
 plus optional declared entry functions. No path means unresolved, not proven
 unreachable; runtime loading eligibility remains outside scope. Full-corpus enrichment is pending.
-See `pylens/RQ1_STATISTICS.md` for reproducible commands and evidence boundaries.
+See `pyclens/RQ1_STATISTICS.md` for reproducible commands and evidence boundaries.
 
 The public interface remains `rq1-statistics`. Source matching and static analysis
 are internal stages, with one report and no separate refinement command.

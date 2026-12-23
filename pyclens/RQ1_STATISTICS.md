@@ -16,7 +16,7 @@ The legacy `scripts/report_inventory.py` delegates to this module.
 From the repository root, without installing:
 
 ```bash
-python3 pylens/src/cli.py rq1-statistics \
+python3 pyclens/src/cli.py rq1-statistics \
   --data-dir data/campaigns/rq1-end-2026-07-25
 ```
 
@@ -56,7 +56,7 @@ header validity, source candidates and loading eligibility are distinct.
 
 ## Validation and measured output
 
-Tests run via `python3 -m unittest discover -s pylens/tests`. Coverage
+Tests run via `python3 -m unittest discover -s pyclens/tests`. Coverage
 includes CLI integration, mandatory cross-artifact tables, zero denominators, publication
 only after reconciliation, preservation of existing reports, unknown outcomes,
 and inventory/acquisition controls. The new CLI was run over all 1,091,733
@@ -124,13 +124,13 @@ git submodule update --init --recursive
 Build a matching-runtime native bundle from the pinned submodule:
 
 ```bash
-python3 pylens/scripts/build_rq1_native.py \
+python3 pyclens/scripts/build_rq1_native.py \
   --python /usr/bin/python3.12 \
-  --build pylens/.work-tmp/callgraph-build-312 \
-  --out-dir pylens/.work-tmp/callgraph-native-312
+  --build pyclens/.work-tmp/callgraph-build-312 \
+  --out-dir pyclens/.work-tmp/callgraph-native-312
 
-python3 pylens/scripts/validate_rq1_native.py \
-  --native-dir pylens/.work-tmp/callgraph-native-312
+python3 pyclens/scripts/validate_rq1_native.py \
+  --native-dir pyclens/.work-tmp/callgraph-native-312
 ```
 
 The local bundle was tested with CPython 3.12.3 and CPyGraph revision
@@ -142,10 +142,10 @@ malformed bytecode, native failures and timeouts remain explicit outcomes.
 Use the existing statistics command, choosing a new output to preserve frozen reports:
 
 ```bash
-python3 pylens/src/cli.py rq1-statistics \
+python3 pyclens/src/cli.py rq1-statistics \
   --data-dir data/campaigns/rq1-end-2026-07-25 \
   --out-dir data/campaigns/rq1-end-2026-07-25/rq1-statistics-v2 \
-  --native-dir pylens/.work-tmp/callgraph-native-312 --workers 12
+  --native-dir pyclens/.work-tmp/callgraph-native-312 --workers 12
 ```
 
 Workers use bubblewrap namespaces, no network, no host home or repository mount,
@@ -190,3 +190,16 @@ The initial v2 run recorded four decoding-failure occurrences in two artifacts o
 The active v4 service was checked directly: MemoryMax, MemoryHigh, LimitAS, LimitCPU and RuntimeMaxUSec are unlimited. The earlier 1 GiB cap exists only in preserved historical snapshots, not in the active worker. The 30-second scheduler wait is a progress heartbeat and does not terminate analysis.
 
 The v5 refinement analyzes every available supported bytecode occurrence regardless of path spelling or competing cache variants. Numeric module names retain their path-based names; unbound paths and competing variants receive distinct internal identities rather than being skipped. These identities do not select an arbitrary import target. Archive/member/code ordinals remain the evidence keys. All five matching-runtime controls pass, including local/transitive calls from numeric paths, duplicate caches and nonstandard paths. Progress checkpoints now expose bytecode-artifact and companion-artifact processed counts separately. The 20-worker v5 run reuses the verified inventory and automatically prepares artifact-based RQ1 tables and the manuscript PDF after successful analysis. Earlier reports are retained.
+
+## Derived exposure dimensions
+
+`src/rq1_dimensions.py` integrates the author-supplied RQ1 kit. New statistics
+reports publish `dimensions/` atomically with the main report. It adds format
+and source profiles, release-pair matrices, concentration, payload reuse,
+companion completeness, and function-path origins from the saved graph edges.
+No new public analysis command or graph solve is introduced.
+
+The completed v6 report is preserved. Its read-only derived tables are under
+`data/campaigns/rq1-end-2026-07-25/rq1-statistics-v6-dimensions/`.
+See [the imported exposure guide](docs/rq1/PycLens_RQ1_Exposure.md) and
+[reporting definitions](docs/rq1/reporting-kit.md).

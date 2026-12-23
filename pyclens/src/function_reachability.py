@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import math
+import time
 
 
 def traverse(graph):
@@ -54,7 +56,7 @@ def traverse(graph):
             "decode_failures": graph.get("decode_failures", [])}
 
 
-def run_graph(binary, modules, entries):
+def run_graph(binary, modules, entries, timeout_seconds=None):
     """Called inside the isolated worker with explicit immutable inputs."""
     with tempfile.TemporaryDirectory() as temp, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as error:
         manifest = Path(temp) / "modules.tsv"
@@ -63,15 +65,29 @@ def run_graph(binary, modules, entries):
         if any("\n" in entry or "\r" in entry for entry in entries):
             raise ValueError("invalid entry name")
         entry_file.write_text("".join(entry + "\n" for entry in entries))
-        result = subprocess.run([str(binary), "--graph", str(manifest), str(entry_file)],
-                                stdout=output, stderr=error, check=False)
+        started = time.monotonic()
+        if timeout_seconds is not None and timeout_seconds <= 0:
+            return {"status": "analysis_timeout", "elapsed_seconds": 0,
+                    "reason": "artifact_graph_budget_exhausted"}
+        try:
+            result = subprocess.run([str(binary), "--graph", str(manifest), str(entry_file)],
+                                    stdout=output, stderr=error, check=False, timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            # subprocess.run kills and reaps the native process before raising.
+            # Native analysis uses threads, not subprocesses. Discard incomplete JSON.
+            return {"status": "analysis_timeout", "elapsed_seconds": time.monotonic() - started,
+                    "reason": "artifact_graph_budget_exhausted"}
         if result.returncode:
             return {"status": "native_worker_failed", "returncode": result.returncode}
         output.seek(0)
         return json.load(output)
 
 
-def analyze_artifact(artifact, payloads, native_dir, entries=()):
+def analyze_artifact(artifact, payloads, native_dir, entries=(), graph_budget_seconds=1800):
+    if not math.isfinite(graph_budget_seconds) or graph_budget_seconds < 0:
+        raise ValueError("graph budget must be finite and nonnegative")
+    started = time.monotonic()
+    deadline = started + graph_budget_seconds if graph_budget_seconds else None
     # Import here to keep the archive worker's standalone bootstrap simple.
     from rq1_evidence import source_path
     registry = json.loads((Path(native_dir) / "registry.json").read_text()) if native_dir else {}
@@ -137,7 +153,8 @@ def analyze_artifact(artifact, payloads, native_dir, entries=()):
         relevant = [entry for entry in entries if entry.split(":", 1)[0] in names]
         selected_entries.update(relevant)
         normalized_entries = [e if ":" in e else e + ":<module>" for e in relevant]
-        graph = run_graph(binary, modules, normalized_entries)
+        graph = run_graph(binary, modules, normalized_entries,
+                          timeout_seconds=max(0, deadline - time.monotonic()) if deadline is not None else None)
         record = {"magic": magic, "adapter": adapter, "graph": graph,
                   "included_members": [m["ordinal"] for m in modules]}
         graphs.append(record)
@@ -160,7 +177,9 @@ def analyze_artifact(artifact, payloads, native_dir, entries=()):
             row["reachable_functions"] = sum(f["reachability"] == "reachable" for f in row["functions"])
             row["status"] = "analyzed"
             row["reachability"] = "reachable_functions_observed" if row["reachable_functions"] else "unresolved_no_reachable_functions"
-    return {"engine": "cpygraph-function-reachability-v2", "occurrences": list(rows.values()), "graphs": graphs,
+    return {"graph_budget_seconds": graph_budget_seconds or None,
+            "graph_elapsed_seconds": time.monotonic() - started,
+            "engine": "cpygraph-function-reachability-v2", "occurrences": list(rows.values()), "graphs": graphs,
             "unresolved_entries": sorted(set(entries) - selected_entries),
             "root_policy": "all_supplied_module_initializers_plus_declared_functions",
             "limitations": ["No path is not proof of unreachability.",

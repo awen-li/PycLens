@@ -428,7 +428,7 @@ def summarize_rq1(args: argparse.Namespace) -> int:
 
 def rq1_statistics(args: argparse.Namespace) -> int:
     from rq1_statistics import run_statistics
-    report = run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir)
+    report = run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir, args.graph_budget_seconds)
     print(json.dumps(report, indent=2))
     return 0
 
@@ -1127,6 +1127,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     statistics.add_argument("--workers", type=int, default=12)
     statistics.add_argument("--entries", type=Path)
     statistics.add_argument("--native-dir", type=Path)
+    statistics.add_argument("--graph-budget-seconds", type=float, default=1800,
+                            help="Graph-analysis wall time per artifact (default: 1800; 0: unlimited)")
     statistics.set_defaults(func=rq1_statistics)
     add_prepare_analysis_env_parser(subparsers)
     add_analyze_tools_parser(subparsers)

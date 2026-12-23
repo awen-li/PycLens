@@ -2,7 +2,7 @@
 
 This directory contains `PycLens`, a Python package for quickly testing
 whether Python package artifacts contain bytecode. The package lives under
-`pylens/`.
+`pyclens/`.
 
 ## Components
 
@@ -21,7 +21,7 @@ whether Python package artifacts contain bytecode. The package lives under
 Install the tool in editable mode:
 
 ```bash
-python3 -m pip install -e pylens
+python3 -m pip install -e pyclens
 ```
 
 Create a package list:
@@ -114,8 +114,19 @@ Key columns in `bytecode_scan.csv`:
 
 ## Repository layout
 
-- `pylens/`: implementation, scripts, tests, and native CPyGraph integration.
+- `pyclens/`: implementation, scripts, tests, and native CPyGraph integration.
 - `CPyGraph/`: pinned analysis-engine submodule.
 - `data/`: study inputs, downloaded artifacts, and results. Large campaigns stay local.
 
 Run study commands from this repository root so the default `data/` resolves here.
+
+## RQ1 graph budget
+
+`pyclens rq1-statistics` defaults to a 1,800-second (30-minute) graph-analysis
+wall-time budget per artifact. Use `--graph-budget-seconds` to change it, or
+`--graph-budget-seconds 0` for an uncapped run. All Python-version groups in an
+artifact share the budget; archive inventory and source matching are outside it.
+Completed groups remain available if a later group times out. Timed-out groups
+are recorded as `analysis_timeout`, never malformed bytecode or unreachable code.
+The native process is killed and reaped; incomplete graph output is discarded.
+Budget changes require a new output directory to preserve experiment provenance.

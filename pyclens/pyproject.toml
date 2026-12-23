@@ -32,6 +32,7 @@ py-modules = [
   "crash_analysis",
   "rq1_analysis",
   "rq1_statistics",
+  "rq1_dimensions",
   "rq1_evidence",
   "rq1_enrichment",
   "function_reachability",

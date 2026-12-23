@@ -5,7 +5,7 @@ This specification contains no new corpus results.
 
 | RQ | Question | Unit and evidence |
 |---|---|---|
-| RQ1 Exposure | Where is bytecode distributed, what source is available, and which occurrences are eligible for loading under declared conditions? | Selected artifacts and outcomes; occurrences × environment; same-release wheel/sdist pairs including negative pairs |
+| RQ1 Exposure | How widely is bytecode distributed, what source candidates are available, and which functions lacking local source have static paths from specified roots? | Selected artifacts and outcomes; occurrence-level source/path evidence; same-release wheel/sdist pairs including negative pairs |
 | RQ2 Consistency | How does shipped bytecode agree with uniquely matched source compiled under stated settings? | B–S and independently B–P by compiler profile; unmatched/ambiguous cases retained in accounting |
 | RQ3 Recoverability | Which properties survive source recovery and recompilation? | All planned occurrence–tool attempts, including source-present subjects; stages and B–R comparisons |
 | RQ4 Implications | Does representation change a verified answer to the same inspection question? | Matched subject–query observations and workflow transitions; agreements and unresolved cases included |
@@ -28,21 +28,15 @@ compiler profiles, peers/digests, entry points, queries, scope and analysis sett
 Context ID covers held-fixed fields; view ID includes target bytes. Reject
 incompatible pairs. Whole-view experiments record every changed/omitted module.
 
-## Exposure and loading
+## Exposure and static reachability
 
-Preserve raw paths and ordinals, canonical paths, read errors, collisions and
-bytes/digests. Pair by normalized project and exact release. Retain local and
-paired candidate sets and ambiguity. Project wheel paths from WHEEL metadata and
-purelib/platlib relocation. Sdist presence alone does not establish installation.
-
-Under a declared filesystem scenario distinguish ignored source-less tagged
-caches, compatible standalone candidates, competing source, conditional cache
-validity, incompatible formats and unresolved layouts. Use actual or declared
-installed timestamp/size or runtime source-hash evidence; archive timestamps are
-not installed timestamps. Cache validity does not establish body consistency.
-Separate preserved/regenerated-cache scenarios. A loader keyword is triage only;
-file-specific references require resolution evidence. Loading eligibility, static
-root reachability and observed execution are separate; user execution is unmeasured.
+The [current RQ1 contract](rq1-exposure.md) supersedes the original loading plan.
+Preserve raw paths, ordinals, read errors and payload digests. Pair normalized
+projects at the exact release. Source links remain candidates until RQ2 compares
+them. Separate same-artifact source, complete companion searches and incomplete
+or unavailable counterparts. Static reachability uses frozen coupled CG--PTA
+edges and declared roots; local-present-initializer sensitivity uses the full
+edge set. Environment-specific loading eligibility is outside this study's RQ1.
 
 ## Shared comparison
 
@@ -86,5 +80,6 @@ Report counts before rates. Recovery yield uses all planned attempts; conditiona
 agreement uses comparable pairs and reports planned-pair coverage separately.
 Report concentration, occurrences and unique payloads. Weight sampled estimates
 by inclusion probability and resample projects as clusters. Census counts describe
-the frozen snapshot. Eligibility bounds use one fixed denominator: confirmed
-cases below, confirmed plus unresolved potentially eligible cases above.
+the frozen snapshot. Observed bytecode-presence bounds use all downloaded artifacts as the fixed
+denominator and add only incomplete artifacts without observed bytecode to the
+upper numerator.

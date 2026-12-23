@@ -6,6 +6,7 @@ import csv
 import hashlib
 import fcntl
 import json
+import math
 import re
 from pathlib import Path
 import shutil
@@ -26,7 +27,7 @@ def file_hash(path):
     return digest.hexdigest()
 
 
-def sandbox_command(worker, artifact, kind, digest, native_dir=None, entries=()):
+def sandbox_command(worker, artifact, kind, digest, native_dir=None, entries=(), graph_budget_seconds=1800):
     """Mount only system runtime, one read-only input and this worker.
 
     No host home, repository, credentials, network or writable output mount.
@@ -42,17 +43,18 @@ def sandbox_command(worker, artifact, kind, digest, native_dir=None, entries=())
     if native_dir:
         command += ["--ro-bind", str(native_dir), "/native"]
     command += ["/usr/bin/python3", "-I", "-B", "/worker.py", "/input" + Path(artifact).suffix,
-                "--kind", kind, "--sha256", digest, "--entries-json", json.dumps(list(entries))]
+                "--kind", kind, "--sha256", digest, "--entries-json", json.dumps(list(entries)),
+                "--graph-budget-seconds", str(graph_budget_seconds)]
     if native_dir:
         command += ["--native-dir", "/native"]
     return command
 
 
-def run_worker(row, native_dir=None, entries=()):
+def run_worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
     identifier, path, kind, digest = row
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as error:
         try:
-            run = subprocess.run(sandbox_command(Path(rq1_evidence.__file__).resolve(), Path(path).resolve(), kind, digest, native_dir, entries),
+            run = subprocess.run(sandbox_command(Path(rq1_evidence.__file__).resolve(), Path(path).resolve(), kind, digest, native_dir, entries, graph_budget_seconds),
                                  stdout=output, stderr=error, check=False)
             error.seek(0)
             diagnostic = error.read(8192).decode("utf-8", errors="replace")
@@ -121,7 +123,7 @@ def export_report(db, inventory, report, entries):
     return counts
 
 
-def enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, native_dir=None):
+def enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, native_dir=None, graph_budget_seconds=1800):
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     with (out / ".run.lock").open("a") as lock:
@@ -129,11 +131,13 @@ def enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, nat
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise ValueError("another enrichment process owns this output directory") from exc
-        return _enrich(data_dir, statistics_dir, out, workers, entries_path, native_dir)
+        return _enrich(data_dir, statistics_dir, out, workers, entries_path, native_dir, graph_budget_seconds)
 
 
-def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, native_dir=None):
+def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, native_dir=None, graph_budget_seconds=1800):
     root, statistics, out = Path(data_dir).resolve(), Path(statistics_dir).resolve(), Path(out_dir).resolve()
+    if not math.isfinite(graph_budget_seconds) or graph_budget_seconds < 0:
+        raise ValueError("graph budget must be finite and nonnegative")
     if workers < 1:
         raise ValueError("workers must be positive")
     native_dir = Path(native_dir).resolve() if native_dir else None
@@ -167,9 +171,13 @@ def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, na
         "entries": entries, "engine": "python-ast-syntactic-import-v1", "workers": workers,
         "native_registry": native_registry,
         "analysis_resource_policy": {"address_space_limit": None, "cpu_time_limit": None,
+                                     "graph_wall_time_budget_seconds": graph_budget_seconds or None,
                                      "wall_time_limit": None, "output_size_limit": None,
                                      "archive_member_limit": None, "source_size_limit": None,
                                      "bytecode_size_limit": None}}
+    provenance = out / "checkpoint-provenance.json"
+    if provenance.exists():
+        identity["checkpoint_provenance"] = json.loads(provenance.read_text())
     out.mkdir(parents=True, exist_ok=True)
     settings = out / "settings.json"
     if settings.exists():
@@ -217,7 +225,7 @@ def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, na
                 fixture = Path(control) / "control.whl"
                 with zipfile.ZipFile(fixture, "w") as archive:
                     archive.writestr("control.py", "import sys\n")
-                _, check = run_worker((0, str(fixture), "wheel", file_hash(fixture)), native_dir)
+                _, check = run_worker((0, str(fixture), "wheel", file_hash(fixture)), native_dir, graph_budget_seconds=graph_budget_seconds)
                 if check["status"] != "ok":
                     progress("blocked_isolation")
                     raise RuntimeError("isolated worker preflight failed: " + json.dumps(check["errors"]))
@@ -229,7 +237,7 @@ def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, na
                 if capacity:
                     batch = db.execute("SELECT id,path,kind,sha256 FROM tasks WHERE status IS NULL AND id>? ORDER BY id LIMIT ?", (last_id, capacity)).fetchall()
                     for row in batch:
-                        pending[pool.submit(run_worker, row, native_dir, entries.get(row[3], []))] = row[0]
+                        pending[pool.submit(run_worker, row, native_dir, entries.get(row[3], []), graph_budget_seconds)] = row[0]
                         last_id = row[0]
                 if not pending:
                     break

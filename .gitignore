@@ -1,10 +1,7 @@
 __pycache__/
 *.py[cod]
-/pylens/.work-tmp/
+/pyclens/.work-tmp/
 /data/campaigns/
 /data/retrieval/
-# Local compatibility aliases retained for active historical commands.
-/PycLens
-/pylens/data
 # The manuscript is maintained in its own Git repository.
 /PycLens-paper/

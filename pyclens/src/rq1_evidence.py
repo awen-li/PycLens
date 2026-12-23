@@ -120,12 +120,12 @@ def source_facts(data):
     return {"imports": imports, "calls": calls}
 
 
-def inspect_archive(path, kind, expected_sha256=None, analyze_sources=True, native_dir=None, entries=()):
+def inspect_archive(path, kind, expected_sha256=None, analyze_sources=True, native_dir=None, entries=(), graph_budget_seconds=1800):
     with tempfile.TemporaryDirectory() as scratch:
-        return _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, entries, Path(scratch))
+        return _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, entries, Path(scratch), graph_budget_seconds)
 
 
-def _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, entries, scratch):
+def _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, entries, scratch, graph_budget_seconds):
     digest = hashlib.sha256()
     with open(path, "rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -207,7 +207,7 @@ def _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, e
     for row in result["members"]:
         row["projections"] = projections(row["path"], kind, result["wrapper"])
     from function_reachability import analyze_artifact
-    result["function_reachability"] = analyze_artifact(result, payloads, native_dir, entries)
+    result["function_reachability"] = analyze_artifact(result, payloads, native_dir, entries, graph_budget_seconds)
     return result
 
 
@@ -353,6 +353,7 @@ if __name__ == "__main__":
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--native-dir")
     parser.add_argument("--entries-json", default="[]")
+    parser.add_argument("--graph-budget-seconds", type=float, default=1800)
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    print(json.dumps(inspect_archive(args.path, args.kind, args.sha256, native_dir=args.native_dir, entries=json.loads(args.entries_json)), sort_keys=True))
+    print(json.dumps(inspect_archive(args.path, args.kind, args.sha256, native_dir=args.native_dir, entries=json.loads(args.entries_json), graph_budget_seconds=args.graph_budget_seconds), sort_keys=True))

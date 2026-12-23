@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from function_reachability import analyze_artifact, traverse
+from function_reachability import analyze_artifact, traverse, run_graph
 
 
 class FunctionReachabilityTests(unittest.TestCase):
@@ -19,6 +19,30 @@ class FunctionReachabilityTests(unittest.TestCase):
                     {"id": 3, "member_ordinal": 2, "code_ordinal": 1, "kind": "callable_code", "qualname": "f"}],
                 "edges": [{"caller": 1, "target": 2, "site": 1}, {"caller": 2, "target": 2, "site": 2},
                           {"caller": 2, "target": None, "site": 3}], "decode_failures": []}
+
+    def test_real_native_timeout_is_killed_and_reaped(self):
+        # Authored executable fixture; never execute corpus code in tests.
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            worker = Path(temp) / "slow-worker"
+            pidfile = Path(temp) / "pid"
+            worker.write_text(f"#!{sys.executable}\nimport os,time\nopen({str(pidfile)!r}, 'w').write(str(os.getpid()))\ntime.sleep(60)\n")
+            worker.chmod(0o755)
+            result = run_graph(worker, [], [], timeout_seconds=0.5)
+            self.assertEqual(result["status"], "analysis_timeout")
+            self.assertLess(result["elapsed_seconds"], 10)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(int(pidfile.read_text()), 0)
+
+    def test_exhausted_budget_does_not_launch_a_worker(self):
+        with patch("function_reachability.subprocess.run") as run:
+            self.assertEqual(run_graph("missing", [], [], 0)["status"], "analysis_timeout")
+            run.assert_not_called()
+
+    def test_invalid_budget_rejected(self):
+        for budget in (-1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                analyze_artifact({"members": []}, {}, None, graph_budget_seconds=budget)
 
     def test_recursion_unknown_calls_and_distinct_occurrence_identity(self):
         result = traverse(self.graph())
@@ -71,8 +95,10 @@ class FunctionReachabilityTests(unittest.TestCase):
                 registry[magic] = {"binary": magic, "binary_sha256": hashlib.sha256(magic.encode()).hexdigest()}
             (root / "registry.json").write_text(json.dumps(registry))
             artifact = {"members": [{"ordinal": i, "path": "a.pyc", "projections": [("a.pyc", "wheel-root")]} for i in (0, 1)]}
-            with patch("function_reachability.run_graph", return_value={"status": "control_failure"}) as run:
-                result = analyze_artifact(artifact, {0: ("version-a", "/a.pyc"), 1: ("version-b", "/b.pyc")}, root)
+            with patch("function_reachability.run_graph", return_value={"status": "analysis_timeout"}) as run, patch("function_reachability.time.monotonic", side_effect=[0, 5, 12, 12]):
+                result = analyze_artifact(artifact, {0: ("version-a", "/a.pyc"), 1: ("version-b", "/b.pyc")}, root, graph_budget_seconds=10)
+            self.assertEqual([c.kwargs["timeout_seconds"] for c in run.call_args_list], [5, 0])
+            self.assertTrue(all(r["status"] == "analysis_timeout" for r in result["occurrences"]))
             self.assertEqual([call.args[0].name for call in run.call_args_list], ["version-a", "version-b"])
             self.assertEqual([[m["ordinal"] for m in call.args[1]] for call in run.call_args_list], [[0], [1]])
             self.assertEqual(len(result["graphs"]), 2)

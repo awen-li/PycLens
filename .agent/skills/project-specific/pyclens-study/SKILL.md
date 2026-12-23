@@ -16,10 +16,14 @@ Use the empirical thread: problem, knowledge gap, questions, study design,
 findings, implications. Apply the local `write-research-paper`,
 `empirical-study-paper-sections`, and `write-clearly` skills when drafting.
 
+For RQ1, the author-supplied [exposure guide](../../../../pyclens/docs/rq1/PycLens_RQ1_Exposure.md)
+and [current reporting contract](references/rq1-exposure.md) supersede the earlier
+loading-assessment scope. Apply later explicit user corrections first.
+
 Read the relevant project reference:
 
 - [Study contract](references/study-contract.md): RQs, units, representations,
-  loading conditions, comparison semantics, review and estimators.
+  static exposure, comparison semantics, review and estimators.
 - [Implementation contract](references/implementation-contract.md): C1–C4,
   T1–T4, extension boundaries, durable evidence, worker constraints and milestones.
 - [Evidence and manuscript](references/evidence-and-manuscript.md): baseline

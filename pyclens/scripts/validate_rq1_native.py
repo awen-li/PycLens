@@ -50,6 +50,12 @@ def main():
         _, rooted = run_worker((1, str(path), "wheel", file_hash(path)), args.native_dir.resolve(), ["pkg.target:unused"])
         target = next(r for r in rooted["function_reachability"]["occurrences"] if r["ordinal"] == 1)
         assert next(r for r in target["functions"] if r["qualname"] == "unused")["reachability"] == "reachable", rooted
+        _, budgeted = run_worker((1, str(path), "wheel", file_hash(path)), args.native_dir.resolve(),
+                                 graph_budget_seconds=0.000001)
+        assert budgeted["status"] == "ok", budgeted
+        assert budgeted["members"] == result["members"], budgeted
+        assert any(r["status"] == "analysis_timeout" for r in budgeted["function_reachability"]["occurrences"])
+        assert static_references(budgeted) == static_references(result)
         sources = static_references(result)
         target = next(r for r in sources["occurrences"] if r["ordinal"] == 1)
         assert target["reference_status"] == "referenced_candidate", sources

@@ -5,14 +5,15 @@ New interfaces and commands remain proposed until implemented and verified.
 
 | Component | Owns | Excludes |
 |---|---|---|
-| C1 Distribution model | Inventory, release pairing, source candidates, layouts, loading | Compilation, tool ranking, graph interpretation |
+| C1 Distribution model | Inventory, release pairing, source candidates, layouts | Compilation, tool ranking, graph interpretation |
 | C2 Representation construction | Recovery, exact output extraction, compilation, views | Declaring matches correct or choosing winners |
 | C3 Program analysis | Structural/native facts, queries, coverage and witnesses | Cross-view identity or practical significance |
 | C4 Evidence comparison | Alignment, property differences, attached review | Archive access, external execution, graph construction |
 
 Runner owns planning, budgets, caching, retries and persistence; storage/process
 utilities are injected. Reports consume immutable evidence. Services do not import
-experiment drivers. T1 uses C1 without graph/decompiler dependencies. T2 compares
+experiment drivers. T1 inventory uses C1 without graph/decompiler dependencies; its optional static
+reachability stage uses the isolated CPyGraph component. T2 compares
 B–S/B–P; T3 constructs R and shares the comparator; T4 reuses compatible snapshots.
 
 Add `src/pyclens/` alongside legacy modules: model, distribution, representation,
@@ -80,3 +81,7 @@ engine: changed import, missing source, unchanged B digest. Then integrate one
 real decompiler and graph build. Each milestone needs expected rows, a repeatable
 command, failure coverage and clean installation. Do not run milestones merely
 because a documentation revision describes them.
+
+For current RQ1 paths, reporting integration, root sensitivity and user-approved
+budgets, apply [the RQ1 exposure contract](rq1-exposure.md). Earlier loading-policy
+proposals and blanket resource-cap requirements do not override that contract.

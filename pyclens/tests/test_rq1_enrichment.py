@@ -22,7 +22,7 @@ from rq1_enrichment import enrich, run_worker, sandbox_command
 class EnrichmentTests(unittest.TestCase):
     def test_function_rows_and_counts_are_published(self):
         from rq1_statistics import run_statistics
-        def worker(row, native_dir=None, entries=()):
+        def worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
             identifier, result = self.trusted_worker(row)
             if identifier == 1:
                 result["function_reachability"] = {"engine": "fixture", "graphs": [], "occurrences": [{
@@ -58,6 +58,7 @@ class EnrichmentTests(unittest.TestCase):
             self.assertEqual(report["static_analysis"]["counts"]["cross_candidate"], 1)
             self.assertTrue((out / "bytecode_analysis.csv").exists())
             self.assertTrue((out / "artifact_coverage.jsonl").exists())
+            self.assertTrue((out / "dimensions/inventory.csv").exists())
             help_text = io.StringIO()
             with contextlib.redirect_stdout(help_text), self.assertRaises(SystemExit):
                 main(["--help"])
@@ -83,7 +84,7 @@ class EnrichmentTests(unittest.TestCase):
         generate_statistics(root)
 
     @staticmethod
-    def trusted_worker(row, native_dir=None, entries=()):
+    def trusted_worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
         identifier, path, kind, digest = row
         return identifier, inspect_archive(path, kind, digest)
 
