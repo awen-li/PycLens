@@ -1,5 +1,12 @@
 # PycLens
 
+For the completed artifact-local inventory campaign, use
+`pyclens rq1-statistics --data-dir <campaign-directory>`.
+See [RQ1 statistics](RQ1_STATISTICS.md) for scope, outputs and validation.
+The same RQ1 statistics command includes same-release source candidates and
+isolated function-level call-graph reachability.
+Initialize its pinned dependency with `git submodule update --init --recursive`.
+
 `PycLens` is a Python package for the Python bytecode security empirical study. It supports the study workflow components:
 
 1. `run`: run input preparation, collection, and scanning in sequence.

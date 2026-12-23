@@ -12,7 +12,7 @@ license = {text = "MIT"}
 authors = [
   {name = "PycLens Authors"}
 ]
-dependencies = []
+dependencies = ["packaging>=24"]
 
 [project.scripts]
 pyclens = "cli:main"
@@ -23,11 +23,17 @@ py-modules = [
   "cli",
   "collectors",
   "scanner",
+  "inventory_scan",
+  "rq2_roundtrip",
   "tool_analysis",
   "cpython_fuzz",
   "seed_extract",
   "source_repro",
   "crash_analysis",
   "rq1_analysis",
+  "rq1_statistics",
+  "rq1_evidence",
+  "rq1_enrichment",
+  "function_reachability",
 ]
 package-dir = {"" = "src"}

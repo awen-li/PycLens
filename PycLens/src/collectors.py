@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -120,11 +121,25 @@ class DataCollector(ABC):
 class PyPICollector(DataCollector):
     source_name = "pypi"
 
+    def project_metadata(self, package: str, url: str) -> dict:
+        return fetch_json(url, self.config.timeout)
+
     def default_artifact_dir(self) -> Path:
         return self.config.data_dir / "artifacts" / self.source_name
 
     def default_manifest_path(self) -> Path:
         return self.config.data_dir / "sources" / self.source_name / "manifest.csv"
+
+    def repository_evidence_path(self, package: str) -> Path:
+        key = hashlib.sha256(package.encode("utf-8")).hexdigest()
+        return self.manifest_path().parent / "repository_checks" / f"{key}.json"
+
+    def has_repository_evidence(self, package: str) -> bool:
+        try:
+            evidence = json.loads(self.repository_evidence_path(package).read_text())
+            return evidence.get("policy") == "repository-attribute-v1" and evidence.get("status") != "unresolved"
+        except (OSError, ValueError):
+            return False
 
     def collect(self, packages: Sequence[str]) -> list[DownloadRecord]:
         out_dir = self.artifact_dir()
@@ -133,6 +148,7 @@ class PyPICollector(DataCollector):
         workers = max(1, self.config.workers)
         existing_records = [] if self.config.force else read_download_records(self.manifest_path())
         completed_packages = completed_package_names(existing_records)
+        completed_packages = {name for name in completed_packages if self.has_repository_evidence(name)}
         pending_packages = [package for package in packages if package not in completed_packages]
         records: list[DownloadRecord] = list(existing_records)
 
@@ -192,8 +208,17 @@ class PyPICollector(DataCollector):
         metadata_url = PYPI_JSON_URL.format(name=package_key)
         self.progress(f"[{package_index}/{package_count}] metadata {package}")
         try:
-            project = fetch_json(metadata_url, self.config.timeout)
+            project = self.project_metadata(package, metadata_url)
             version = project["info"]["version"]
+            evidence = verify_public_repository(project, self.config.timeout)
+            evidence.update(package=package, version=version, policy="repository-attribute-v1")
+            evidence_path = self.repository_evidence_path(package)
+            evidence_path.parent.mkdir(parents=True, exist_ok=True)
+            with evidence_path.with_suffix(".jsonl").open("a", encoding="utf-8") as history:
+                history.write(json.dumps(evidence, sort_keys=True) + "\n")
+            temporary = evidence_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            temporary.replace(evidence_path)
             release_files = select_release_files(
                 project,
                 include,
@@ -368,6 +393,98 @@ class GitHubReleaseCollector(DataCollector):
                 )
 
         return records
+
+
+def repository_candidates(project: dict) -> list[dict]:
+    """Extract declared links, without guessing a repository from package names."""
+    info = project.get("info") or {}
+    links = dict(info.get("project_urls") or {})
+    links["home_page"] = info.get("home_page")
+    links["download_url"] = info.get("download_url")
+    candidates = {}
+    for label, raw in sorted(links.items()):
+        if not isinstance(raw, str):
+            continue
+        try:
+            parsed = urllib.parse.urlsplit(raw.strip())
+            if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password or parsed.port:
+                continue
+            host = parsed.hostname
+            parts = parsed.path.strip("/").split("/")
+            if host == "github.com":
+                parts = parts[:2]
+            elif host == "gitlab.com":
+                # GitLab uses /-/ for issue, tree and other project subpages.
+                parts = parts[:parts.index("-")] if "-" in parts else parts
+            else:
+                continue
+            if len(parts) < 2:
+                continue
+            parts[-1] = parts[-1].removesuffix(".git")
+            if any(not re.fullmatch(r"[A-Za-z0-9_.-]+", part) or part in {".", ".."} for part in parts):
+                continue
+            name = "/".join(parts)
+            url = f"https://{host}/{name}"
+            api = (f"https://api.github.com/repos/{name}" if host == "github.com" else
+                   "https://gitlab.com/api/v4/projects/" + urllib.parse.quote(name, safe=""))
+            candidates.setdefault(url, dict(url=url, api_url=api, host=host, metadata_label=label, metadata_url=raw))
+        except ValueError:
+            continue
+    return [candidates[key] for key in sorted(candidates)]
+
+
+class RepositoryRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urllib.parse.urlsplit(newurl)
+        if parsed.scheme != "https" or parsed.netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            raise urllib.error.URLError("Repository API redirected outside its HTTPS host")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_repository_json(url: str, timeout: int) -> dict:
+    # Explicit anonymous access: no credentials, cookies or environment tokens.
+    request = urllib.request.Request(url, headers={"User-Agent": "PycLens-study-tool/0.1", "Accept": "application/json"})
+    with urllib.request.build_opener(RepositoryRedirectHandler()).open(request, timeout=timeout) as response:
+        raw = response.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("Repository response too large")
+    payload = json.loads(raw)
+    if not isinstance(payload, dict):
+        raise ValueError("Repository response is not an object")
+    return payload
+
+
+def verify_public_repository(project: dict, timeout: int) -> dict:
+    checks = []
+    info = project.get("info") or {}
+    result = dict(checked_at=datetime.now(timezone.utc).isoformat(), status="no_supported_link", checks=checks,
+                  declared_links={key: info.get(key) for key in ("project_urls", "home_page", "download_url")})
+    for candidate in repository_candidates(project):
+        check = dict(candidate)
+        checks.append(check)
+        try:
+            payload = fetch_repository_json(candidate["api_url"], timeout)
+            public = (payload.get("private") is False if candidate["host"] == "github.com" else
+                      payload.get("visibility") == "public")
+            # A valid project identity is required, not merely an HTTP 200 page.
+            canonical = payload.get("html_url") if candidate["host"] == "github.com" else payload.get("web_url")
+            identity = payload.get("full_name") if candidate["host"] == "github.com" else payload.get("path_with_namespace")
+            valid = bool(payload.get("id") and identity and isinstance(canonical, str) and
+                         canonical.startswith("https://" + candidate["host"] + "/"))
+            check.update(status="verified_public" if public and valid else "not_verified",
+                         repository_id=payload.get("id"), canonical_url=canonical,
+                         visibility=payload.get("visibility"), private=payload.get("private"))
+            if check["status"] == "verified_public":
+                result.update(status="verified_public", repository_url=canonical)
+                return result
+        except urllib.error.HTTPError as exc:
+            check.update(status="unavailable" if exc.code in {404, 410} else "unresolved", http_status=exc.code,
+                         retry_after=exc.headers.get("Retry-After") if exc.headers else None)
+        except (OSError, ValueError, urllib.error.URLError) as exc:
+            check.update(status="unresolved", error=f"{type(exc).__name__}: {exc}")
+    if checks:
+        result["status"] = "unresolved" if any(c["status"] == "unresolved" for c in checks) else "not_verified"
+    return result
 
 
 def fetch_json(url: str, timeout: int) -> dict:

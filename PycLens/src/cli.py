@@ -426,6 +426,13 @@ def summarize_rq1(args: argparse.Namespace) -> int:
     return 0
 
 
+def rq1_statistics(args: argparse.Namespace) -> int:
+    from rq1_statistics import run_statistics
+    report = run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir)
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def analyze_tools(args: argparse.Namespace) -> int:
     print("[RQ2] analyzing practical bytecode analyzability")
     scan_csv = args.scan_csv or args.data_dir / "scan" / "bytecode_scan.csv"
@@ -1114,6 +1121,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     add_collect_pypi_parser(subparsers)
     add_scan_parser(subparsers)
     add_summarize_rq1_parser(subparsers)
+    statistics = subparsers.add_parser("rq1-statistics", help="RQ1 statistics, source correspondence and static references")
+    statistics.add_argument("--data-dir", type=Path, required=True)
+    statistics.add_argument("--out-dir", type=Path)
+    statistics.add_argument("--workers", type=int, default=12)
+    statistics.add_argument("--entries", type=Path)
+    statistics.add_argument("--native-dir", type=Path)
+    statistics.set_defaults(func=rq1_statistics)
     add_prepare_analysis_env_parser(subparsers)
     add_analyze_tools_parser(subparsers)
     add_collect_failed_cases_parser(subparsers)

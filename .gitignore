@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+/PycLens/.work-tmp/
+/PycLens/data/campaigns/
+/PycLens/data/retrieval/
+# The manuscript is maintained in its own Git repository.
+/PycLens-paper/

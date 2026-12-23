@@ -56,7 +56,7 @@ class ScanResult:
 
     @property
     def has_bytecode(self) -> bool:
-        return self.pyc_files > 0 or self.pycache_dirs > 0
+        return self.pyc_files > 0
 
     @property
     def has_dynamic_loading(self) -> bool:
@@ -290,7 +290,7 @@ def scan_dynamic_patterns(path: str, data: bytes | None) -> list[DynamicHit]:
 def scan_path(path: Path) -> ScanResult:
     result = ScanResult(input=str(path), input_type=input_type(path))
     py_paths: set[str] = set()
-    pyc_paths: set[str] = set()
+    pyc_paths: list[str] = []
 
     try:
         entries = list(iter_entries(path))
@@ -320,7 +320,7 @@ def scan_path(path: Path) -> ScanResult:
             result.dynamic_load_hits.extend(scan_dynamic_patterns(entry_path, entry.data))
         elif entry_path.endswith(".pyc"):
             result.pyc_files += 1
-            pyc_paths.add(entry_path)
+            pyc_paths.append(entry_path)
             tag = pyc_python_tag(entry_path)
             result.pyc_versions[tag] = result.pyc_versions.get(tag, 0) + 1
             magic = pyc_magic(entry.data)
