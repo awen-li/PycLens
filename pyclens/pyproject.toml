@@ -18,23 +18,20 @@ dependencies = ["packaging>=24"]
 pyclens = "cli:main"
 
 [tool.setuptools]
+packages = ["bytecode_exposure", "source_consistency"]
 py-modules = [
   "analysis",
   "cli",
   "collectors",
   "scanner",
-  "inventory_scan",
-  "rq2_roundtrip",
+  "decompiler_roundtrip",
   "tool_analysis",
   "cpython_fuzz",
   "seed_extract",
   "source_repro",
   "crash_analysis",
-  "rq1_analysis",
-  "rq1_statistics",
-  "rq1_dimensions",
-  "rq1_evidence",
-  "rq1_enrichment",
-  "function_reachability",
 ]
 package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+source_consistency = ["checks.sql"]

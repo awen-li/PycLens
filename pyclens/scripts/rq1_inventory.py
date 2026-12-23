@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from inventory_scan import inventory
+from bytecode_exposure.inventory_scan import inventory
 
 
 def save(path, data):
@@ -53,7 +53,7 @@ def main():
     out.mkdir(exist_ok=True)
     lock = (out / "run.lock").open("w")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    source_hash = hashlib.sha256((Path(__file__).resolve().parents[1] / "src/inventory_scan.py").read_bytes()).hexdigest()
+    source_hash = hashlib.sha256((Path(__file__).resolve().parents[1] / "src/bytecode_exposure/inventory_scan.py").read_bytes()).hexdigest()
     settings = {"manifest_sha256": summary["manifest_sha256"], "scanner_sha256": source_hash,
                 "limit": args.limit, "workers": args.workers, "seed": 20260725,
                 "wall_timeout_seconds": 180, "memory_bytes_per_worker": 1024**3}

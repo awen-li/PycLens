@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -41,11 +42,13 @@ class CampaignTests(unittest.TestCase):
                 artifact_rows=5, manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest())))
             runner = Path(__file__).resolve().parents[1] / "scripts/run_inventory_campaign.py"
             command = [sys.executable, str(runner), "--data-dir", str(root), "--workers", "2", "--mode", "full"]
-            subprocess.run(command, check=True, capture_output=True, timeout=30)
+            subprocess.run(command, check=True, capture_output=True, timeout=30,
+                           env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
             db = sqlite3.connect(root / "rq1-inventory/inventory.sqlite")
             before = db.execute("SELECT id,result FROM plan ORDER BY id").fetchall()
             self.assertEqual(len(before), 5)
-            subprocess.run(command, check=True, capture_output=True, timeout=30)
+            subprocess.run(command, check=True, capture_output=True, timeout=30,
+                           env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
             self.assertEqual(before, db.execute("SELECT id,result FROM plan ORDER BY id").fetchall())
             report = json.loads((root / "rq1-inventory/status.json").read_text())
             self.assertEqual(report["processed"], 5)

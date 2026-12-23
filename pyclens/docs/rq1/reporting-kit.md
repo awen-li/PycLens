@@ -1,6 +1,6 @@
 # PycLens RQ1 reporting companion
 
-Target schema is the PycLens report at 0b602f7. Python 3.10+ standard library only. The supplied reporting component is integrated as `pyclens/src/rq1_dimensions.py`.
+Target schema is the PycLens report at 0b602f7. Python 3.10+ standard library only. The supplied reporting component is integrated as `pyclens/src/bytecode_exposure/distribution_dimensions.py`.
 The public `rq1-statistics` workflow builds these dimensions before publishing a new report.
 The existing v6 evidence is consumed read-only; its derived tables live in the sibling
 `rq1-statistics-v6-dimensions` directory. Original kit provenance is in `import-provenance.json`.
@@ -10,14 +10,14 @@ The existing v6 evidence is consumed read-only; its derived tables live in the s
 Run the synthetic controls from the repository root with `python3 -m unittest discover -s pyclens/tests -p test_rq1_dimensions.py`. For a reconciled inventory use the following Python call with `pyclens/src` on the Python module path. Supply a new output directory with an existing parent.
 
 ```python
-from rq1_dimensions import build
+from bytecode_exposure.distribution_dimensions import build
 build("/path/to/reconciled-inventory", "exposure-inventory")
 ```
 
 The inventory requires summary.json, tables.sqlite and pyc_occurrences.csv. After independently confirming completion and version of the corrected all-occurrence report, enable the optional graph tables. The module cannot infer the campaign version from the generic report schema. It does not monitor progress or launch any external program.
 
 ```python
-from rq1_dimensions import build
+from bytecode_exposure.distribution_dimensions import build
 build("/path/to/completed-all-occurrence-report", "exposure-v5", corrected_graphs=True)
 ```
 

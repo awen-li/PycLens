@@ -1,0 +1,6 @@
+case,link,archive,ordinal,source_archive,origin,kind,stratum,population,selected,probability,weight
+00964de5c84deccfd4d52efad6a121bc90e4a353d9221bcca59b4bc524e450b6,9,1,8,1,same,wheel,alternative_only,1,1,1.0,1.0
+6556c5e88bb3a946946545b67d34fba6409d351e44f6660330f83ffc2ab75184,11,1,10,1,same,wheel,unresolved,2,1,0.5,2.0
+67bd59a30031a67c84aae74d260e2fb50f189f54568026f328887636b581b71f,13,1,12,1,same,wheel,agrees,1,1,1.0,1.0
+92f73240687a171edf722b0712894d46917ddbcd3f73922729433f84452f3ace,1,1,0,1,same,wheel,import_or_scope_change,1,1,1.0,1.0
+ad9bc706a0dfb7cd8c409cd2f8304de7fb9aa74bf631526f36015a1b99e77171,14,1,12,2,other,wheel,agrees,3,1,0.3333333333333333,3.0

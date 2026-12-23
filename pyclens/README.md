@@ -211,3 +211,13 @@ The current study does not require honggfuzz. RQ3 concerns recoverability and
 RQ4 concerns inspection implications. The earlier fuzzing and crash-reproduction
 commands remain available for historical replay and are labeled `Legacy` in CLI
 help. See [historical experiment instructions](docs/legacy-fuzzing.md).
+
+The source–bytecode consistency component and commands are documented in
+[the integration guide](docs/source-consistency/README.md).
+
+RQ1 implementation lives in `src/bytecode_exposure/`, alongside RQ2's
+`src/source_consistency/`. The exposure package groups archive inventory,
+legacy scan summaries, distribution statistics and dimensions, artifact evidence,
+source correspondence, and function reachability. Public `rq1-statistics`
+commands and report schemas remain unchanged. Its module entry point is
+`PYTHONPATH=pyclens/src python3 -m bytecode_exposure --help`.

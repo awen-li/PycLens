@@ -206,7 +206,10 @@ def _inspect_archive(path, kind, expected_sha256, analyze_sources, native_dir, e
     result["status"] = "partial" if result["errors"] else "ok"
     for row in result["members"]:
         row["projections"] = projections(row["path"], kind, result["wrapper"])
-    from function_reachability import analyze_artifact
+    if __package__:
+        from .function_reachability import analyze_artifact
+    else:  # Standalone module mounted in the disposable worker sandbox.
+        from function_reachability import analyze_artifact
     result["function_reachability"] = analyze_artifact(result, payloads, native_dir, entries, graph_budget_seconds)
     return result
 

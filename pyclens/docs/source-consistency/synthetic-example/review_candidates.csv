@@ -1,0 +1,9 @@
+link,file,origin,archive,ordinal,source_archive,source_ordinal,status,strict,imports,scopes
+1,1,same,1,0,1,1,compared,0,0,1
+2,1,other,1,0,2,0,compared,1,1,1
+4,2,other,1,2,2,1,compared,1,1,1
+7,4,same,1,6,1,7,compile_error,,,
+9,5,same,1,8,1,9,compared,0,1,1
+11,6,same,1,10,1,,no_runtime,,,
+13,7,same,1,12,1,13,compared,1,1,1
+14,7,other,1,12,2,2,compared,1,1,1

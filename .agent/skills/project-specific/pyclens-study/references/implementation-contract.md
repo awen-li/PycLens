@@ -65,7 +65,7 @@ are insufficient. This requirement does not block manuscript editing/builds.
 ## Delivery sequence
 
 - M0: freeze/reconcile baseline; clean wheel installation and help. CLI currently
-  imports `rq2_roundtrip`, omitted from the explicit packaging module list.
+  includes the functional `decompiler_roundtrip` module in the packaging list.
 - M1: C1/T1; duplicate members, paired source, root relocation, caches, unknown
   installed metadata and occurrence-versus-payload fixtures.
 - M2: shared T2; repeated nested compilations, typed constants, closure, handler,
@@ -85,3 +85,9 @@ because a documentation revision describes them.
 For current RQ1 paths, reporting integration, root sensitivity and user-approved
 budgets, apply [the RQ1 exposure contract](rq1-exposure.md). Earlier loading-policy
 proposals and blanket resource-cap requirements do not override that contract.
+
+The first structural source-consistency pass is integrated in
+`pyclens/src/source_consistency/`: planning, isolated compilation/comparison,
+reporting and review sampling. Its supplied controls pass locally. This does not
+establish corpus results or paired CPyGraph property comparisons. See the
+maintained source-consistency integration README for commands and scope.

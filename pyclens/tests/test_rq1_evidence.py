@@ -1,6 +1,8 @@
 import hashlib
 import io
 import json
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tarfile
@@ -10,7 +12,7 @@ import warnings
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rq1_evidence import inspect_archive, match_sources, source_facts, static_references, safe_path
+from bytecode_exposure.artifact_evidence import inspect_archive, match_sources, source_facts, static_references, safe_path
 
 
 class EvidenceTests(unittest.TestCase):
@@ -18,6 +20,22 @@ class EvidenceTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.addCleanup(self.temp.cleanup)
+
+    def test_standalone_worker_imports(self):
+        from bytecode_exposure import artifact_evidence, function_reachability
+        for module in (artifact_evidence, function_reachability):
+            shutil.copyfile(module.__file__, self.root / Path(module.__file__).name)
+        archive = self.root / "demo.whl"
+        with zipfile.ZipFile(archive, "w") as stream:
+            stream.writestr("pkg/m.pyc", b"fake")
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        result = subprocess.run([sys.executable, "-I", "-B",
+            str(self.root / "artifact_evidence.py"), str(archive),
+            "--kind", "wheel", "--sha256", digest],
+            capture_output=True, text=True, check=True, timeout=30)
+        evidence = json.loads(result.stdout)
+        self.assertEqual(evidence["artifact_sha256"], digest)
+        self.assertIn("function_reachability", evidence)
 
     def wheel(self, members, filename="demo.whl"):
         path = self.root / filename

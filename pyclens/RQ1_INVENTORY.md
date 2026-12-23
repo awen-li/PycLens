@@ -1,6 +1,6 @@
 # RQ1 inventory readiness
 
-The full revised RQ1 is not implemented. The new `src/inventory_scan.py` and
+The full revised RQ1 is not implemented. The new `src/bytecode_exposure/inventory_scan.py` and
 `scripts/rq1_inventory.py` provide a preliminary archive-inventory pilot.
 Do not treat the legacy `pyclens scan` / `summarize-rq1` path as the revised
 RQ1 campaign: its runner still retains results until completion and the old

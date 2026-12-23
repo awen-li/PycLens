@@ -1,0 +1,8 @@
+property,same_differences,same_total,same_percent,other_differences,other_total,other_percent
+Constant values and types,17715,21864,81.0236,11844,13980,84.721
+Bytecode instructions,17325,21864,79.2398,10782,13980,77.1245
+Names and variable bindings,17212,21864,78.723,10782,13980,77.1245
+Jump destinations,14000,21864,64.0322,8833,13980,63.1831
+Code signatures and flags,11267,21864,51.5322,7148,13980,51.1302
+Required stack size,11260,21864,51.5002,7337,13980,52.4821
+Exception handling,9865,21864,45.1198,7040,13980,50.3577

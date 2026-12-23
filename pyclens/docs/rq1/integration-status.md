@@ -6,7 +6,7 @@ implementation paths use `pyclens/`, regardless of historical paths in that guid
 
 ## Integrated and measured
 
-- `src/rq1_dimensions.py` is packaged and called internally by `run_statistics`
+- `src/bytecode_exposure/distribution_dimensions.py` is packaged and called internally by `run_statistics`
   before atomic publication. It does not launch native workers.
 - Inventory by format; affected projects and artifacts; exclusive source profiles.
 - Complete-search companion yield, directions, artifact gains and complete gap coverage.

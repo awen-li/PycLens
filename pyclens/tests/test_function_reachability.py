@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from function_reachability import analyze_artifact, traverse, run_graph
+from bytecode_exposure.function_reachability import analyze_artifact, traverse, run_graph
 
 
 class FunctionReachabilityTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class FunctionReachabilityTests(unittest.TestCase):
                 os.kill(int(pidfile.read_text()), 0)
 
     def test_exhausted_budget_does_not_launch_a_worker(self):
-        with patch("function_reachability.subprocess.run") as run:
+        with patch("bytecode_exposure.function_reachability.subprocess.run") as run:
             self.assertEqual(run_graph("missing", [], [], 0)["status"], "analysis_timeout")
             run.assert_not_called()
 
@@ -77,7 +77,7 @@ class FunctionReachabilityTests(unittest.TestCase):
             artifact = {"members": [
                 {"ordinal": 1, "path": "a.pyc", "projections": [("a.pyc", "wheel-root")]},
                 {"ordinal": 2, "path": "__pycache__/a.cpython-312.pyc", "projections": [("__pycache__/a.cpython-312.pyc", "wheel-root")]}]}
-            with patch("function_reachability.run_graph", return_value={"status": "control_failure"}) as run:
+            with patch("bytecode_exposure.function_reachability.run_graph", return_value={"status": "control_failure"}) as run:
                 result = analyze_artifact(artifact, {1: ("magic", "/one.pyc"), 2: ("magic", "/two.pyc")}, root)
             modules = run.call_args.args[1]
             self.assertEqual([m["ordinal"] for m in modules], [1, 2])
@@ -95,7 +95,7 @@ class FunctionReachabilityTests(unittest.TestCase):
                 registry[magic] = {"binary": magic, "binary_sha256": hashlib.sha256(magic.encode()).hexdigest()}
             (root / "registry.json").write_text(json.dumps(registry))
             artifact = {"members": [{"ordinal": i, "path": "a.pyc", "projections": [("a.pyc", "wheel-root")]} for i in (0, 1)]}
-            with patch("function_reachability.run_graph", return_value={"status": "analysis_timeout"}) as run, patch("function_reachability.time.monotonic", side_effect=[0, 5, 12, 12]):
+            with patch("bytecode_exposure.function_reachability.run_graph", return_value={"status": "analysis_timeout"}) as run, patch("bytecode_exposure.function_reachability.time.monotonic", side_effect=[0, 5, 12, 12]):
                 result = analyze_artifact(artifact, {0: ("version-a", "/a.pyc"), 1: ("version-b", "/b.pyc")}, root, graph_budget_seconds=10)
             self.assertEqual([c.kwargs["timeout_seconds"] for c in run.call_args_list], [5, 0])
             self.assertTrue(all(r["status"] == "analysis_timeout" for r in result["occurrences"]))

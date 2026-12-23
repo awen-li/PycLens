@@ -76,7 +76,7 @@ def main():
     lock = (out / "run.lock").open("w")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     code_root = Path(__file__).resolve().parents[1]
-    files = [code_root / "src/inventory_scan.py", code_root / "scripts/rq1_inventory.py", Path(__file__).resolve()]
+    files = [code_root / "src/bytecode_exposure/__init__.py", code_root / "src/bytecode_exposure/inventory_scan.py", code_root / "scripts/rq1_inventory.py", Path(__file__).resolve()]
     settings = {"manifest_sha256": audit["manifest_sha256"], "mode": args.mode, "workers": args.workers,
                 "code_sha256": {file.name: digest(file) for file in files},
                 "wall_timeout_seconds": 180, "max_inflight": 2 * args.workers,
@@ -87,7 +87,7 @@ def main():
     else:
         save(out / "settings.json", settings)
     for file in files:
-        dest = out / "code" / file.parent.name / file.name
+        dest = out / "code" / file.relative_to(code_root)
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
             if digest(dest) != settings["code_sha256"][file.name]:

@@ -15,8 +15,10 @@ setup(
         "seed_extract",
         "source_repro",
         "crash_analysis",
-        "rq1_analysis",
+        "decompiler_roundtrip",
     ],
+    packages=["bytecode_exposure", "source_consistency"],
+    package_data={"source_consistency": ["checks.sql"]},
     package_dir={"": "src"},
     entry_points={
         "console_scripts": [

@@ -89,7 +89,10 @@ def analyze_artifact(artifact, payloads, native_dir, entries=(), graph_budget_se
     started = time.monotonic()
     deadline = started + graph_budget_seconds if graph_budget_seconds else None
     # Import here to keep the archive worker's standalone bootstrap simple.
-    from rq1_evidence import source_path
+    if __package__:
+        from .artifact_evidence import source_path
+    else:  # Standalone module mounted in the disposable worker sandbox.
+        from artifact_evidence import source_path
     registry = json.loads((Path(native_dir) / "registry.json").read_text()) if native_dir else {}
     groups = defaultdict(list)
     rows = {}

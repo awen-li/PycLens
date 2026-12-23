@@ -6,7 +6,7 @@ source-less wheel source-present. Same-release artifact availability tables are
 required in every report. The same statistics workflow includes cross-artifact
 source candidates and static references without changing artifact-local counts.
 
-Implementation: `src/rq1_statistics.py`, with public workflow
+Implementation: `src/bytecode_exposure/distribution_statistics.py`, with public workflow
 `run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native_dir=None)`.
 The internal `generate_statistics` helper builds the inventory tables.
 The legacy `scripts/report_inventory.py` delegates to this module.
@@ -79,9 +79,9 @@ Static references and call-graph reachability do not establish runtime loading.
 
 ## Source matching and static evidence
 
-`src/rq1_evidence.py` implements layout projections, candidate matching, source
-syntax facts and static import paths. `src/function_reachability.py` traverses graph facts exported by
-`native/function_reachability.cpp`. `src/rq1_enrichment.py` plans every positive
+`src/bytecode_exposure/artifact_evidence.py` implements layout projections, candidate matching, source
+syntax facts and static import paths. `src/bytecode_exposure/function_reachability.py` traverses graph facts exported by
+`native/function_reachability.cpp`. `src/bytecode_exposure/source_correspondence.py` plans every positive
 artifact and its opposite-kind same-release counterparts, retains negative
 releases in the pair table, checkpoints outcomes and reconciles every original
 bytecode occurrence before publishing.
@@ -193,7 +193,7 @@ The v5 refinement analyzes every available supported bytecode occurrence regardl
 
 ## Derived exposure dimensions
 
-`src/rq1_dimensions.py` integrates the author-supplied RQ1 kit. New statistics
+`src/bytecode_exposure/distribution_dimensions.py` integrates the author-supplied RQ1 kit. New statistics
 reports publish `dimensions/` atomically with the main report. It adds format
 and source profiles, release-pair matrices, concentration, payload reuse,
 companion completeness, and function-path origins from the saved graph edges.

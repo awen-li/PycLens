@@ -1,0 +1,55 @@
+% For the 25-page draft main-tosem(3).pdf. Requires graphicx.
+% Move the old Figure 3 to supplementary material and place the new one after
+% the paragraph introducing matching by name and parent (lines 940--947).
+% Change 'all seven properties in Figure 3' to 'the seven properties listed
+% in Table 13' using the paper's existing labels. Update the cross-reference
+% on lines 906--908 to the supplemental figure, or shorten that paragraph.
+% Retain the definitions of the positional test and all four matching outcomes.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{PycLens_RQ2_Matched.pdf}
+  \caption{Which properties differed after matching definitions?
+  Each panel includes the source--bytecode comparisons that differed under
+  the original file comparison. The percentage beside each bar combines
+  the two blue segments. Both indicate a difference at a matched site,
+  even if some other definitions could not be matched. We report agreement
+  only when matching was complete. Unresolved cases had incomplete
+  evidence and no observed difference for that property.}
+  \Description{Instructions differed at a matched site in 88.3 percent of
+  same-archive comparisons and 87.4 percent of other-archive comparisons.
+  Exception handling differed in 21.9 and 23.2 percent, respectively.
+  About one third of exception comparisons remained unresolved.}
+  \label{fig:rq2-matched}
+\end{figure}
+
+% Suggested text after the matched comparison method. Retain the exact counts
+% in Table 13, in the paper or supplement. The data do not isolate the effects
+% of matching definitions and resolving instruction operands.
+\noindent\textbf{What changes when we compare corresponding definitions?}
+Among the 21,864 same-archive comparisons that differed under the original
+rule, we observed instruction differences at matched sites in 19,296
+(88.3\%). This includes 10,055 comparisons with complete matching and
+9,241 with partial matching. For the other archive, the corresponding
+count was 12,217 of 13,980 (87.4\%). Instructions showed the highest
+observed difference rate in both groups (Figure~\ref{fig:rq2-matched}).
+
+The two comparisons can disagree in either direction. For example, the
+original rule flagged some other property but no instruction difference in
+4,539 same-archive comparisons. After matching definitions and resolving
+instruction operands, we observed an instruction difference in 2,903 of
+these cases (64.0\%). Of the 17,325 comparisons originally flagged for
+instructions, 16,393 still showed an instruction difference, 19 showed
+complete agreement and 913 remained unresolved. The two changes to our
+method were applied together, so these counts describe their combined effect.
+
+% Suggested alternative to the archive coverage paragraph, lines 899--904.
+\noindent\textbf{Do differences affect an entire archive?}
+We compared every bytecode file with source from the same archive in
+4,954 archives (1,856 wheels and 3,098 source distributions). All files
+were reproduced in 2,927 archives (59.08\%). In 1,691 archives (34.13\%),
+some files were reproduced and others differed. Every file differed in
+336 archives (6.78\%). Thus, among the 2,027 fully compared archives with
+at least one difference, 1,691 (83.42\%) contained a mixture of the two
+outcomes. We observed differences in a further 1,006 archives with partial
+coverage and report them separately.

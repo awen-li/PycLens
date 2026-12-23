@@ -31,10 +31,10 @@ from collectors import (
 import scanner as bytecode_scan
 import cpython_fuzz
 import crash_analysis
-from rq1_analysis import RQ1Analyzer
+from bytecode_exposure.inventory_analysis import RQ1Analyzer
 import source_repro
 import tool_analysis
-import rq2_roundtrip
+import decompiler_roundtrip
 
 
 DEFAULT_DATA_DIR = Path("data")
@@ -426,8 +426,8 @@ def summarize_rq1(args: argparse.Namespace) -> int:
     return 0
 
 
-def rq1_statistics(args: argparse.Namespace) -> int:
-    from rq1_statistics import run_statistics
+def distribution_statistics(args: argparse.Namespace) -> int:
+    from bytecode_exposure.distribution_statistics import run_statistics
     report = run_statistics(args.data_dir, args.out_dir, args.workers, args.entries, args.native_dir, args.graph_budget_seconds)
     print(json.dumps(report, indent=2))
     return 0
@@ -525,10 +525,10 @@ def analyze_tools(args: argparse.Namespace) -> int:
 
 def validate_roundtrip(args: argparse.Namespace) -> int:
     print("[RQ2] validating decompiler source round-trip faithfulness")
-    sample_csv = args.sample_csv or args.data_dir / "rq2" / "rq2_roundtrip_sample.csv"
+    sample_csv = args.sample_csv or args.data_dir / "rq2" / "decompiler_roundtrip_sample.csv"
     csv_out = args.csv_out or args.data_dir / "rq2" / "roundtrip_validation.csv"
     summary_csv = args.summary_csv or args.data_dir / "rq2" / "roundtrip_validation_summary.csv"
-    rows = rq2_roundtrip.validate_sample(
+    rows = decompiler_roundtrip.validate_sample(
         sample_csv=sample_csv,
         data_dir=args.data_dir,
         timeout=args.timeout,
@@ -536,8 +536,8 @@ def validate_roundtrip(args: argparse.Namespace) -> int:
         include_secondary=args.include_secondary,
         limit=args.limit,
     )
-    rq2_roundtrip.write_csv(csv_out, rows)
-    rq2_roundtrip.write_summary_csv(summary_csv, rows)
+    decompiler_roundtrip.write_csv(csv_out, rows)
+    decompiler_roundtrip.write_summary_csv(summary_csv, rows)
     print(f"wrote RQ2 round-trip validation rows to {csv_out}")
     print(f"wrote RQ2 round-trip validation summary to {summary_csv}")
     return 0
@@ -1103,6 +1103,10 @@ def add_replay_crashes_parser(subparsers: argparse._SubParsersAction) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
+    if argv and argv[0] == 'rq2-consistency':
+        from source_consistency.coordinator import main as consistency_main
+        consistency_main(list(argv[1:]))
+        return 0
     if not argv:
         argv = ["run"]
     elif argv[0] == "--fuzzing":
@@ -1129,7 +1133,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     statistics.add_argument("--native-dir", type=Path)
     statistics.add_argument("--graph-budget-seconds", type=float, default=1800,
                             help="Graph-analysis wall time per artifact (default: 1800; 0: unlimited)")
-    statistics.set_defaults(func=rq1_statistics)
+    statistics.set_defaults(func=distribution_statistics)
+    subparsers.add_parser("rq2-consistency", help="Source–bytecode consistency: plan, run, report, and sample-review")
     add_prepare_analysis_env_parser(subparsers)
     add_analyze_tools_parser(subparsers)
     add_collect_failed_cases_parser(subparsers)

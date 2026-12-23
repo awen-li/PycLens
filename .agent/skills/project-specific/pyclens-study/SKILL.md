@@ -20,6 +20,16 @@ For RQ1, the author-supplied [exposure guide](../../../../pyclens/docs/rq1/PycLe
 and [current reporting contract](references/rq1-exposure.md) supersede the earlier
 loading-assessment scope. Apply later explicit user corrections first.
 
+For RQ2, apply the author-supplied
+[source-consistency guide](../../../../pyclens/docs/source-consistency/PycLens_RQ2_Design.md)
+and the [integration status](../../../../pyclens/docs/source-consistency/README.md).
+The [current RQ2 results contract](references/source-consistency-results.md)
+applies the later author-supplied results and review bundle, verified against the
+completed database. Keep synthetic examples separate from corpus findings.
+
+Name files under `pyclens/src` by functionality or feature, not RQ numbers.
+Public study commands and frozen output filenames may retain their RQ labels.
+
 Read the relevant project reference:
 
 - [Study contract](references/study-contract.md): RQs, units, representations,

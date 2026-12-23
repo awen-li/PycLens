@@ -10,8 +10,8 @@ import tempfile
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rq1_enrichment import file_hash, run_worker
-from rq1_evidence import static_references
+from bytecode_exposure.source_correspondence import file_hash, run_worker
+from bytecode_exposure.artifact_evidence import static_references
 
 
 def main():

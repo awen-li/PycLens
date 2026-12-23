@@ -1,0 +1,15 @@
+source,property,differing_pairs,positional_flag,change_complete,change_partial,agreement_complete,unresolved,change_total,pct_change_observed,pct_unresolved
+Same archive,Instructions,21864,17325,10055,9241,767,1801,19296,88.2547,8.2373
+Same archive,Constants,21864,17715,9317,8379,2710,1458,17696,80.9367,6.6685
+Same archive,Names and bindings,21864,17212,9409,7645,2618,2192,17054,78.0004,10.0256
+Same archive,Jump targets,21864,14000,5406,5966,6621,3871,11372,52.0124,17.7049
+Same archive,Stack size,21864,11260,3860,4201,8167,5636,8061,36.8688,25.7775
+Same archive,Signatures,21864,11267,3661,3951,8366,5886,7612,34.8152,26.921
+Same archive,Exception handling,21864,9865,1942,2850,10085,6987,4792,21.9173,31.9566
+Other archive,Instructions,13980,10782,6069,6148,492,1271,12217,87.3891,9.0916
+Other archive,Constants,13980,11844,5841,5988,1388,763,11829,84.6137,5.4578
+Other archive,Names and bindings,13980,10782,5326,5322,1903,1429,10648,76.166,10.2217
+Other archive,Jump targets,13980,8833,2743,4006,4486,2745,6749,48.2761,19.6352
+Other archive,Stack size,13980,7337,1936,2910,5293,3841,4846,34.6638,27.475
+Other archive,Signatures,13980,7148,1634,2634,5595,4117,4268,30.5293,29.4492
+Other archive,Exception handling,13980,7040,1198,2044,6031,4707,3242,23.1903,33.6695

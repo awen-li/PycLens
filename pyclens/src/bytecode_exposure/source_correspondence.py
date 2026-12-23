@@ -15,8 +15,8 @@ import subprocess
 import tempfile
 import zlib
 
-import rq1_evidence
-import function_reachability
+from bytecode_exposure import artifact_evidence
+from bytecode_exposure import function_reachability
 
 
 def file_hash(path):
@@ -38,7 +38,7 @@ def sandbox_command(worker, artifact, kind, digest, native_dir=None, entries=(),
             "--ro-bind", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev",
             "--tmpfs", "/tmp", "--clearenv", "--ro-bind", str(worker), "/worker.py",
             "--ro-bind", str(Path(function_reachability.__file__).resolve()), "/function_reachability.py",
-            "--ro-bind", str(worker), "/rq1_evidence.py",
+            "--ro-bind", str(worker), "/artifact_evidence.py",
             "--ro-bind", str(artifact), "/input" + Path(artifact).suffix]
     if native_dir:
         command += ["--ro-bind", str(native_dir), "/native"]
@@ -54,7 +54,7 @@ def run_worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
     identifier, path, kind, digest = row
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as error:
         try:
-            run = subprocess.run(sandbox_command(Path(rq1_evidence.__file__).resolve(), Path(path).resolve(), kind, digest, native_dir, entries, graph_budget_seconds),
+            run = subprocess.run(sandbox_command(Path(artifact_evidence.__file__).resolve(), Path(path).resolve(), kind, digest, native_dir, entries, graph_budget_seconds),
                                  stdout=output, stderr=error, check=False)
             error.seek(0)
             diagnostic = error.read(8192).decode("utf-8", errors="replace")
@@ -62,11 +62,11 @@ def run_worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
                 raise RuntimeError(f"worker_exit_{run.returncode}: {diagnostic}")
             output.seek(0)
             result = json.load(output)
-            if result.get("schema") != rq1_evidence.SCHEMA or result.get("artifact_sha256") != digest:
+            if result.get("schema") != artifact_evidence.SCHEMA or result.get("artifact_sha256") != digest:
                 raise ValueError("worker_evidence_identity_mismatch")
             return identifier, result
         except (OSError, ValueError, RuntimeError) as exc:
-            return identifier, {"schema": rq1_evidence.SCHEMA, "kind": kind,
+            return identifier, {"schema": artifact_evidence.SCHEMA, "kind": kind,
                 "artifact_sha256": digest, "status": "worker_failed", "members": [],
                 "errors": [{"error": type(exc).__name__ + ":" + str(exc)[:8192]}]}
 
@@ -91,10 +91,10 @@ def export_report(db, inventory, report, entries):
             subject = json.loads(zlib.decompress(blob))
             companions = [(i, json.loads(zlib.decompress(b))) for i, b in db.execute(
                 "SELECT id,result FROM tasks WHERE package=? AND version=? AND kind!=? ORDER BY id", (package, version, kind))]
-            candidate_index = rq1_evidence.source_index(companions)
+            candidate_index = artifact_evidence.source_index(companions)
             original_blob = inventory.execute("SELECT result FROM plan WHERE id=?", (identifier,)).fetchone()[0]
             original = json.loads(zlib.decompress(original_blob))
-            static = rq1_evidence.static_references(subject)
+            static = artifact_evidence.static_references(subject)
             static_rows = {r["ordinal"]: r for r in static.pop("occurrences")}
             bytecode = subject.get("function_reachability", {"occurrences": [], "status": "unresolved_scan_failure"})
             bytecode_rows = {r["ordinal"]: r for r in bytecode.pop("occurrences")}
@@ -102,7 +102,7 @@ def export_report(db, inventory, report, entries):
                                        "archive_status": subject["status"], "errors": subject.get("errors", []), "source": static, "bytecode": bytecode}, sort_keys=True) + "\n")
             counts["positive_artifacts"] += 1
             for occurrence in original.get("pyc_occurrences", []):
-                match = rq1_evidence.match_sources(occurrence, subject, companions, candidate_index)
+                match = artifact_evidence.match_sources(occurrence, subject, companions, candidate_index)
                 evidence = static_rows.get(occurrence["ordinal"], {"reference_status": "unresolved_scan_failure", "reachability": "unresolved", "bytecode_body_status": "not_decoded", "witnesses": []})
                 counts["occurrences"] += 1
                 counts["cross_" + match["status"]] += 1
@@ -162,11 +162,11 @@ def _enrich(data_dir, statistics_dir, out_dir, workers=12, entries_path=None, na
     entries = json.loads(Path(entries_path).read_text()) if entries_path else {}
     if not isinstance(entries, dict) or any(not isinstance(k, str) or not isinstance(v, list) or any(not isinstance(e, str) for e in v) for k, v in entries.items()):
         raise ValueError("entries must map artifact SHA256 to lists of module names")
-    identity = {"schema": rq1_evidence.SCHEMA,
+    identity = {"schema": artifact_evidence.SCHEMA,
         "statistics_summary_sha256": file_hash(statistics / "summary.json"),
         "statistics_tables_sha256": file_hash(statistics / "tables.sqlite"),
         "inventory_settings_sha256": file_hash(root / "rq1-inventory/settings.json"),
-        "worker_sha256": file_hash(Path(rq1_evidence.__file__)), "runner_sha256": file_hash(Path(__file__)),
+        "worker_sha256": file_hash(Path(artifact_evidence.__file__)), "runner_sha256": file_hash(Path(__file__)),
         "reachability_component_sha256": file_hash(Path(function_reachability.__file__)),
         "entries": entries, "engine": "python-ast-syntactic-import-v1", "workers": workers,
         "native_registry": native_registry,

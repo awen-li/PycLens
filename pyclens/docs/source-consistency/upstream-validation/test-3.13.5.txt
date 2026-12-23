@@ -1,0 +1,24 @@
+test_alternate (__main__.Comparisons.test_alternate) ... ok
+test_changed_digest (__main__.Comparisons.test_changed_digest) ... ok
+test_comments (__main__.Comparisons.test_comments) ... ok
+test_constant (__main__.Comparisons.test_constant) ... ok
+test_exception (__main__.Comparisons.test_exception) ... ok
+test_import (__main__.Comparisons.test_import) ... ok
+test_multiplicity (__main__.Comparisons.test_multiplicity) ... ok
+test_nested (__main__.Comparisons.test_nested) ... ok
+test_nonexecution (__main__.Comparisons.test_nonexecution) ... ok
+test_rejection (__main__.Comparisons.test_rejection) ... ok
+test_signature (__main__.Comparisons.test_signature) ... ok
+test_timestamp (__main__.Comparisons.test_timestamp) ... ok
+test_wrong_ordinal (__main__.Comparisons.test_wrong_ordinal) ... ok
+test_full (__main__.Integration.test_full) ... {"files": 8, "archives": 1, "searches": 16, "local": {"present": 5, "absent": 2, "ambiguous": 1}}
+Committed groups this run: 1
+{"planned": 8, "files": 8, "pending": 7}
+Committed groups this run: 1
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.351s
+
+OK
+{"planned": 8, "files": 8, "pending": 0}

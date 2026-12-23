@@ -19,7 +19,7 @@ artifacts and resolved source states. Retain a separate incomplete profile.
 
 ## Reporting invariants
 
-- Use `rq1_dimensions.build` on reconciled reports; `run_statistics` invokes it
+- Use `distribution_dimensions.build` on reconciled reports; `run_statistics` invokes it
   internally before publication. Keep the single public `rq1-statistics` workflow.
 - Existing v6 evidence is under `data/campaigns/rq1-end-2026-07-25/rq1-statistics-v6`.
   Derived dimensions are in sibling `rq1-statistics-v6-dimensions`. Read saved

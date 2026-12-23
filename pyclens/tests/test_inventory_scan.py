@@ -9,7 +9,7 @@ import zipfile
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from inventory_scan import canonical_path, inventory
+from bytecode_exposure.inventory_scan import canonical_path, inventory
 from scanner import scan_path
 
 
@@ -62,7 +62,7 @@ class InventoryTests(unittest.TestCase):
 
     def test_size_limit_is_explicit(self):
         path = self.archive([("a.pyc", b"aa\r\n")])
-        with patch("inventory_scan.MAX_PYC_BYTES", 3):
+        with patch("bytecode_exposure.inventory_scan.MAX_PYC_BYTES", 3):
             result = inventory(path)
         self.assertEqual(result["status"], "partial_or_failed")
         self.assertEqual(result["pyc_occurrences"][0]["read_status"], "error")

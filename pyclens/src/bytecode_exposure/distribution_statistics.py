@@ -232,7 +232,7 @@ def generate_statistics(data_dir, out_dir=None):
 
 def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native_dir=None, graph_budget_seconds=1800):
     """One public RQ1 workflow; analysis stages and checkpoints are internal."""
-    from rq1_enrichment import enrich
+    from bytecode_exposure.source_correspondence import enrich
     root = Path(data_dir).resolve()
     destination = Path(out_dir).resolve() if out_dir else root / "rq1-statistics"
     if destination.exists():
@@ -260,7 +260,7 @@ def run_statistics(data_dir, out_dir=None, workers=12, entries_path=None, native
             shutil.copyfile(work / "analysis/report/artifact_coverage.jsonl", staging / "artifact_coverage.jsonl")
             shutil.copyfile(work / "analysis/report/function_reachability.csv", staging / "function_reachability.csv")
             (staging / "summary.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-            from rq1_dimensions import build
+            from bytecode_exposure.distribution_dimensions import build
             build(staging, staging / "dimensions", corrected_graphs=bool(analysis["native_registry"]))
             staging.rename(destination)
             return report

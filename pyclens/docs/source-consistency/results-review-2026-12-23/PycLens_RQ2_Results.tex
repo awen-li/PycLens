@@ -1,0 +1,135 @@
+% Compile twice with pdflatex. For insertion in acmart, load booktabs and graphicx.
+% Copy Figure3.pdf beside the main document. Replace Section 6.4 and its three
+% floats with \def\RQTwoEmbedded{1}\input{PycLens_RQ2_Results.tex}.
+% Check the original cross-references when replacing the old table labels.
+% Run audit.py before submission. The file counts in Table 11 and the related
+% inferences are calculated by inclusion-exclusion from manuscript Tables 11/13.
+\ifdefined\RQTwoEmbedded
+  \newcommand{\RQTwoBreak}{}
+\else
+  \documentclass[10pt,letterpaper]{article}
+  \usepackage[margin=0.9in,top=0.88in,bottom=0.78in,headheight=14pt]{geometry}
+  \usepackage{booktabs,graphicx}
+  \pagestyle{myheadings}
+  \markright{\sffamily\small Beyond Source\hfill Source--Bytecode Consistency\qquad}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{3pt}
+  \setlength{\intextsep}{7pt}
+  \setlength{\belowcaptionskip}{4pt}
+  \setlength{\abovecaptionskip}{5pt}
+  \newcommand{\RQTwoBreak}{\clearpage}
+  \providecommand{\Description}[1]{}
+  \begin{document}
+  \setcounter{section}{6}\setcounter{subsection}{3}
+  \setcounter{table}{10}\setcounter{figure}{2}
+\fi
+\subsection{RQ2: Source--Bytecode Consistency}
+\label{sec:rq2-consistency}
+\noindent\emph{How often can we reproduce distributed bytecode from the available source? Does it matter which archive supplies the source? When the bytecode differs, what changes?}
+
+In RQ1, a \emph{source match} means that we found a \texttt{.py} file at the expected path. In RQ2, we compile that file and compare the result with the distributed \texttt{.pyc} file. We say the source \emph{reproduces the bytecode} when all seven properties in Figure~\ref{fig:rq2-properties} agree throughout the module and its nested code, including function and class bodies. We check filenames and line numbers separately. Structural agreement alone cannot establish that two programs behave identically.
+
+\smallskip
+\noindent\textbf{How many bytecode files can we reproduce?}
+Of the 230,936 bytecode files in RQ1, we reproduced 162,227 (70.25\%) using source from at least one archive. For 21,894 files (9.48\%), every completed comparison showed a difference. We could not compare the remaining 46,815 files (20.27\%). Of these, 30,883 had no source file eligible for comparison and 15,932 had a source file but no comparison result.
+
+We looked for source in the same archive as the bytecode and in the other archive from the same release. For a wheel, the other archive is the source distribution (sdist), and vice versa. We planned a comparison whenever a completed search found exactly one source file. This gave us 322,231 comparisons for 200,053 bytecode files.
+
+\begin{table}[!ht]
+\caption{Reproduction by source location. The same file may appear under both locations. The final column counts it once and credits a successful result from either archive.}
+\label{tab:rq2-coverage}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Bytecode files & Same archive & Other archive & Either archive \\
+\midrule
+Selected for comparison & 199,820 & 122,411 & 200,053 \\
+Successfully compared & 183,908 & 113,979 & 184,121 \\
+\quad Reproduced & 162,044 & 99,999 & 162,227 \\
+\quad Different & 21,864 & 13,980 & 21,894 \\
+Selected but no result & 15,912 & 8,432 & 15,932 \\
+\midrule
+Compared (\% of selected files) & 92.04\% & 93.11\% & 92.04\% \\
+Reproduced (\% of compared files) & 88.11\% & 87.73\% & 88.11\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among the 184,121 files we could compare, we reproduced 88.11\% (Table~\ref{tab:rq2-coverage}). We used one CPython build for each supported bytecode format, covering versions 3.8--3.14. Of the 24,344 individual comparisons we could not complete, 22,583 (92.77\%) lacked a compatible interpreter in our study.
+
+\smallskip
+\noindent\textbf{Does it matter which archive supplies the source?}
+For 113,766 bytecode files, we could compare the source from both archives. In 113,700 cases (99.94\%), the source files were identical and gave the same result. In 13,901 of these cases, neither copy reproduced the bytecode.
+
+\begin{table}[!ht]
+\caption{Which source reproduced the bytecode when we could compare both sources? Each row groups bytecode files by whether the two \texttt{.py} files had identical contents.}
+\label{tab:rq2-paired}
+\centering\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Source contents & Both & Same archive only & Other archive only & Neither & Total \\
+\midrule
+Identical & 99,799 & 0 & 0 & 13,901 & 113,700 \\
+Different & 17 & 21 & 3 & 25 & 66 \\
+\midrule
+Total & 99,816 & 21 & 3 & 13,926 & 113,766 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When the source files differed, the choice of archive changed the result for 24 of 66 files (36.36\%). For 21 files, only the source in the same archive reproduced the bytecode. For three, only the other archive did (Table~\ref{tab:rq2-paired}). These 24 cases represent 0.021\% of all files compared with both sources. For another 8,412 files with two source matches, neither comparison produced a result.
+
+\smallskip
+\noindent\textbf{Can the other archive supply missing source?}
+Of the 31,000 bytecode files without a source match in their own archive, 223 had a unique match in the other archive. We could compare 205 and reproduce 180. Thus, the other archive reproduced 87.80\% of the files we could compare in this group, but only 0.58\% of all 31,000 files missing source in their own archive. Overall, the other archive let us reproduce 183 additional files. It supplied missing source for 180 and an alternative to source that differed for three.
+
+\RQTwoBreak
+\noindent\textbf{How widespread are the differences?}
+Source in the same archive produced a different structure for 21,864 of 183,908 compared files (11.89\%). These differences appeared in 3,033 archives across 2,239 projects. We observed at least one difference in 41.49\% of the 7,311 archives containing bytecode. Some files could not be compared, so additional differences may exist.
+
+Source from the other archive produced a different structure for 13,980 of 113,979 compared files (12.27\%) in 2,324 archives across 1,547 projects. Some archives and projects occur in both groups.
+
+\smallskip
+\noindent\textbf{What changes when the bytecode differs?}
+Constant values and types differed most often. Instructions and variable bindings also differed in more than three quarters of the files in each group (Figure~\ref{fig:rq2-properties}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{Figure3.pdf}
+\caption{Properties that changed when recompiling source. Percentages use the 21,864 differing files for the same archive and 13,980 for the other archive. A file can have several differences.}
+\label{fig:rq2-properties}
+\Description{Constant values or types differed in 81.0 and 84.7 percent of files, respectively. Instructions and bindings each differed in more than three quarters of files in each group.}
+\end{figure}
+
+Among these files, an average of 4.51 of the seven properties differed when we used source from the same archive and 4.56 when we used the other archive. One edit can affect several properties. For example, inserting a function can shift the positions we use to pair later functions for comparison.
+
+We also compared static imports, recording each module name, its enclosing scope and its relative import level. These records differed in 12,793 of 183,822 comparisons using the same archive (6.96\%) and 7,119 of 113,933 using the other archive (6.25\%). We could not compare imports in 86 and 46 cases, respectively. Names of nested code objects differed in 4,487 of 183,908 (2.44\%) and 3,512 of 113,979 (3.08\%). These static observations do not show which imports ran.
+
+\smallskip
+\noindent\textbf{Does changing the optimization level help?}
+We tested levels zero, one and two, starting with the level in the bytecode filename or zero if unspecified. Changing levels resolved 153 of 21,864 differences for the same archive (0.70\%) and 126 of 13,980 for the other archive (0.90\%). The remaining 21,711 and 13,854 files differed at all three levels.
+
+\begin{table}[!ht]
+\caption{How do repeated files and large projects affect the results? Each percentage uses the number of completed comparisons shown beside it.}
+\label{tab:rq2-sensitivity}
+\centering\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Same archive} & \multicolumn{2}{c}{Other archive}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Files included & Compared & Reproduced & Compared & Reproduced\\
+\midrule
+All files we could compare & 183,908 & 88.11\% & 113,979 & 87.73\% \\
+Duplicates removed & 133,722 & 87.37\% & 67,634 & 86.10\% \\
+Without the ten largest projects & 146,864 & 85.93\% & 89,812 & 85.77\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparisons using identical bytecode, source, bytecode format and optimization level always agreed with one another. In a separate check, we excluded the ten projects with the most bytecode files in RQ1. The share reproduced fell by 2.18 and 1.96 percentage points, respectively (Table~\ref{tab:rq2-sensitivity}).
+
+\smallskip
+\noindent\textbf{RQ2 finding.} We reproduced 88.11\% of the files we could compare and 70.25\% of all bytecode files. Source from the other archive reproduced 183 additional files. Over 99\% of differences persisted across optimization levels. Their causes require further review.
+\ifdefined\RQTwoEmbedded\else
+\end{document}
+\fi

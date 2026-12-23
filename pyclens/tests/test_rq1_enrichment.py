@@ -13,15 +13,15 @@ import zipfile
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from inventory_scan import inventory
-from rq1_statistics import generate_statistics
-from rq1_evidence import inspect_archive
-from rq1_enrichment import enrich, run_worker, sandbox_command
+from bytecode_exposure.inventory_scan import inventory
+from bytecode_exposure.distribution_statistics import generate_statistics
+from bytecode_exposure.artifact_evidence import inspect_archive
+from bytecode_exposure.source_correspondence import enrich, run_worker, sandbox_command
 
 
 class EnrichmentTests(unittest.TestCase):
     def test_function_rows_and_counts_are_published(self):
-        from rq1_statistics import run_statistics
+        from bytecode_exposure.distribution_statistics import run_statistics
         def worker(row, native_dir=None, entries=(), graph_budget_seconds=1800):
             identifier, result = self.trusted_worker(row)
             if identifier == 1:
@@ -34,7 +34,7 @@ class EnrichmentTests(unittest.TestCase):
             root = Path(temp)
             self.fixture(root)
             out = root / "complete"
-            with patch("rq1_enrichment.run_worker", worker):
+            with patch("bytecode_exposure.source_correspondence.run_worker", worker):
                 result = run_statistics(root, out)
             self.assertEqual(result["static_analysis"]["counts"]["reachable_functions"], 1)
             with (out / "function_reachability.csv").open() as stream:
@@ -51,7 +51,7 @@ class EnrichmentTests(unittest.TestCase):
             root = Path(temp)
             self.fixture(root)
             out = root / "complete-statistics"
-            with patch("rq1_enrichment.run_worker", self.trusted_worker), contextlib.redirect_stdout(io.StringIO()):
+            with patch("bytecode_exposure.source_correspondence.run_worker", self.trusted_worker), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["rq1-statistics", "--data-dir", str(root), "--out-dir", str(out)]), 0)
             report = json.loads((out / "summary.json").read_text())
             self.assertEqual(report["counts"]["artifacts"], 3)
@@ -93,7 +93,7 @@ class EnrichmentTests(unittest.TestCase):
             root = Path(temp)
             self.fixture(root)
             out = root / "enriched"
-            with patch("rq1_enrichment.run_worker", self.trusted_worker):
+            with patch("bytecode_exposure.source_correspondence.run_worker", self.trusted_worker):
                 result = enrich(root, root / "rq1-statistics", out, workers=2)
             self.assertEqual(result["counts"]["cross_candidate"], 1)
             self.assertEqual(result["population_artifacts"], 3)
@@ -101,7 +101,7 @@ class EnrichmentTests(unittest.TestCase):
                 row = next(csv.DictReader(stream))
             self.assertEqual(row["local_source_status"], "absent")
             self.assertEqual(json.loads(row["candidates_json"])[0]["artifact_id"], 2)
-            with patch("rq1_enrichment.run_worker", side_effect=AssertionError("resume must reuse evidence")):
+            with patch("bytecode_exposure.source_correspondence.run_worker", side_effect=AssertionError("resume must reuse evidence")):
                 self.assertEqual(enrich(root, root / "rq1-statistics", out, workers=2), result)
             self.assertEqual(json.loads((out / "status.json").read_text())["state"], "finished")
             with self.assertRaisesRegex(ValueError, "settings changed"):
@@ -112,7 +112,7 @@ class EnrichmentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.fixture(root)
-            with patch("rq1_enrichment.run_worker", return_value=(0, {"status": "worker_failed", "errors": ["isolation unavailable"]})) as worker:
+            with patch("bytecode_exposure.source_correspondence.run_worker", return_value=(0, {"status": "worker_failed", "errors": ["isolation unavailable"]})) as worker:
                 with self.assertRaisesRegex(RuntimeError, "preflight failed"):
                     enrich(root, root / "rq1-statistics", root / "out")
                 self.assertEqual(worker.call_count, 1)
@@ -124,7 +124,7 @@ class EnrichmentTests(unittest.TestCase):
         self.assertIn("--clearenv", command)
         self.assertNotIn("--bind", command)
         self.assertNotIn("/home", command)
-        with patch("rq1_enrichment.subprocess.run", side_effect=OSError("missing bwrap")):
+        with patch("bytecode_exposure.source_correspondence.subprocess.run", side_effect=OSError("missing bwrap")):
             _, result = run_worker((1, "/sample.whl", "wheel", "hash"))
         self.assertEqual(result["status"], "worker_failed")
 

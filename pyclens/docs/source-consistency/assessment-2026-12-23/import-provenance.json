@@ -1,0 +1,16 @@
+{
+  "source_directory": "/home/wenli",
+  "files": {
+    "Instruction_transitions.csv": "2356b970691dfa0f160c6c7a48ba3955ceab720539a4ba7733014e06de29607f",
+    "PycLens_RQ2_Matched.pdf": "1be57ffed131845923ea8697bd4b86ce0bc6c6365faf4139f4a253eb48d3958a",
+    "RQ2_matched.py": "8a4242cd6c365a0cd3109d27aa6dd46cb91184277a531dd25f6e650a624fb79d",
+    "Review.md": "ab5b8ef0128765b6fb125f199179a968ae506da6b3f65b6878b7853c2259723b",
+    "PycLens_RQ2_Assessment.zip": "030965cf792b14bdcdf4eb06eae5cb662c5659330811ad8eb15cda979bbf45aa",
+    "PycLens_RQ2_Matched_supplied.pdf": "9597f1e633127b2f251fb46ab3ad4394b7381129c92d302a5e8d1e129571cf92",
+    "Matched_results.tex": "43b2b58306b50b2807788a1cdca0fa4cc679b516083a7c3c70702d3421b6a99b",
+    "PycLens_RQ2_Matched.png": "7fca450ceba7af3f8f6be0aca8574e605e8dbaee0f8ee4cd8ecca33da92e1211",
+    "Table13_checked.csv": "d7b13c0ba98e2ec8b2cccbaa03bd8c012bec5a4ab163feda3ffa2882fcd151e6"
+  },
+  "main_figure": "PycLens_RQ2_Matched_supplied.pdf",
+  "note": "Standalone supplied figure takes precedence; archive version preserved verbatim."
+}

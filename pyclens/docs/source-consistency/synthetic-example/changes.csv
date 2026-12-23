@@ -1,0 +1,6 @@
+origin,structural_agreement,same_scope_names,same_static_imports,files,archives,projects
+other,1,1,1,3,1,1
+same,0,1,0,1,1,1
+same,0,1,1,1,1,1
+same,1,1,1,1,1,1
+same,unknown,unknown,unknown,2,1,1

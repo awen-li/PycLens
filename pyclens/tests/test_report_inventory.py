@@ -8,7 +8,7 @@ import unittest
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rq1_statistics import generate_statistics
+from bytecode_exposure.distribution_statistics import generate_statistics
 
 
 class InventoryReportTests(unittest.TestCase):

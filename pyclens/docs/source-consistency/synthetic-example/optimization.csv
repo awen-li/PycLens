@@ -1,0 +1,6 @@
+origin,opt_basis,primary_opt,result,files
+other,default,0,primary_match,3
+same,default,0,alternate_only,1
+same,default,0,different_at_all_levels,1
+same,default,0,primary_match,1
+same,default,0,primary_unknown,2
