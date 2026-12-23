@@ -1010,7 +1010,7 @@ def add_validate_roundtrip_parser(subparsers: argparse._SubParsersAction) -> Non
 def add_fuzz_cpython_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "fuzz-cpython",
-        help="RQ3: extract unittest seeds, compile .pyc seeds, and fuzz CPython bytecode processing.",
+        help="Legacy: extract unittest seeds and fuzz CPython bytecode processing.",
     )
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Root directory for study data")
     parser.add_argument("--workers", type=int, default=1, help="Honggfuzz worker count per CPython version")
@@ -1025,7 +1025,7 @@ def add_fuzz_cpython_parser(subparsers: argparse._SubParsersAction) -> None:
 def add_smoke_rq3_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "smoke-rq3",
-        help="Smoke test RQ3 for one CPython version using the real fuzz-cpython workflow.",
+        help="Legacy: smoke test the CPython fuzzing workflow.",
     )
     parser.add_argument("version", help="CPython version to test, such as 3.10 or cpython-310")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_SMOKE_DATA_DIR, help="Root directory for smoke-test data")
@@ -1039,7 +1039,7 @@ def add_smoke_rq3_parser(subparsers: argparse._SubParsersAction) -> None:
 def add_reproduce_source_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "reproduce-source",
-        help="RQ4: check whether RQ3 bytecode findings are reproducible from ordinary source.",
+        help="Legacy: check whether fuzzing findings reproduce from ordinary source.",
     )
     parser.add_argument("versions", nargs="*", help="Optional CPython versions to analyze, such as 3.10 or cpython-310")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Root directory for study data")
@@ -1079,7 +1079,7 @@ def replay_crashes(args: argparse.Namespace) -> int:
 def add_analyze_crashes_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "analyze-crashes",
-        help="RQ3: reproduce and deduplicate CPython fuzzing crash findings.",
+        help="Legacy: reproduce and deduplicate CPython fuzzing crashes.",
     )
     parser.add_argument("versions", nargs="*", help="Optional CPython versions to analyze, such as 3.10 or cpython-310")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Root directory for study data")
@@ -1092,7 +1092,7 @@ def add_analyze_crashes_parser(subparsers: argparse._SubParsersAction) -> None:
 def add_replay_crashes_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "replay-crashes",
-        help="RQ3: replay stack-deduplicated crash representatives with Valgrind.",
+        help="Legacy: replay crash representatives with Valgrind.",
     )
     parser.add_argument("versions", nargs="*", help="Optional CPython versions to replay, such as 3.10 or cpython-310")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Root directory for study data")

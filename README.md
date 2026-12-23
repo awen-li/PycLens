@@ -130,3 +130,10 @@ Completed groups remain available if a later group times out. Timed-out groups
 are recorded as `analysis_timeout`, never malformed bytecode or unreachable code.
 The native process is killed and reaped; incomplete graph output is discarded.
 Budget changes require a new output directory to preserve experiment provenance.
+
+## Current study dependencies
+
+Honggfuzz is not required by the current four-RQ study. `buildtool.sh` installs
+PycLens, and `setenv.sh` configures its analysis environment without a fuzzing
+toolchain. Historical fuzzing/replay commands are labeled `Legacy`; their
+[replay instructions](pyclens/docs/legacy-fuzzing.md) use an external toolchain.
