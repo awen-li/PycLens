@@ -19,7 +19,7 @@ def build_worker(root, python, build, out, workers):
         "stdlib=sysconfig.get_path('stdlib'), libdir=sysconfig.get_config_var('LIBDIR'), "
         "library=sysconfig.get_config_var('LDLIBRARY'))))"], text=True))
     version = info["version"]
-    if not (root / "third_party/CPyGraph/cpygraph/bytecode/adapters" / ("python" + version.replace(".", ""))).is_dir():
+    if not (root.parent / "CPyGraph/cpygraph/bytecode/adapters" / ("python" + version.replace(".", ""))).is_dir():
         raise ValueError(f"No pinned CPyGraph adapter for {version}")
     runtime = out / ("runtime-" + version)
     runtime.mkdir()
@@ -40,7 +40,7 @@ def build_worker(root, python, build, out, workers):
     description = json.loads(subprocess.check_output([str(binary), "--describe"], text=True))
     if description["python"].split(".")[:2] != version.split("."):
         raise ValueError("Built worker does not match the requested CPython minor")
-    cpygraph = root / "third_party/CPyGraph"
+    cpygraph = root.parent / "CPyGraph"
     description.update(binary=binary.name, binary_sha256=digest(binary), graph_schema="pyclens-call-graph-v1",
         runtime_files_sha256={str(p.relative_to(out)): digest(p) for p in sorted(runtime.rglob("*")) if p.is_file()},
         worker_sources_sha256={p.name: digest(p) for p in sorted((root / "native").iterdir()) if p.is_file()},
@@ -61,7 +61,7 @@ def main():
     out, build = args.out_dir.resolve(), args.build.resolve()
     if out.exists():
         raise SystemExit("Native bundle already exists; choose a new output directory")
-    cpygraph = root / "third_party/CPyGraph"
+    cpygraph = root.parent / "CPyGraph"
     if not (cpygraph / "CMakeLists.txt").exists():
         raise SystemExit("Initialize the pinned submodule with git submodule update --init --recursive")
     out.parent.mkdir(parents=True, exist_ok=True)

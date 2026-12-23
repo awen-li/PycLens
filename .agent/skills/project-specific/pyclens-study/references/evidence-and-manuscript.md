@@ -13,8 +13,8 @@ Documentation changes do not implement the proposed tools.
 
 ## Historical reconciliation targets
 
-Read locally from `PycLens/data/rq1/rq1_summary.csv` and
-`PycLens/data/rq2/rq2_denominator_summary.csv`:
+Read locally from `data/rq1/rq1_summary.csv` and
+`data/rq2/rq2_denominator_summary.csv`:
 
 | Historical field | Count | Qualification |
 |---|---:|---|

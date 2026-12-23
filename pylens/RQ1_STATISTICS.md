@@ -16,8 +16,8 @@ The legacy `scripts/report_inventory.py` delegates to this module.
 From the repository root, without installing:
 
 ```bash
-python3 PycLens/src/cli.py rq1-statistics \
-  --data-dir PycLens/data/campaigns/rq1-end-2026-07-25
+python3 pylens/src/cli.py rq1-statistics \
+  --data-dir data/campaigns/rq1-end-2026-07-25
 ```
 
 With PycLens installed, use `pyclens rq1-statistics` with the same arguments.
@@ -56,7 +56,7 @@ header validity, source candidates and loading eligibility are distinct.
 
 ## Validation and measured output
 
-Tests run via `python3 -m unittest discover -s PycLens/tests`. Coverage
+Tests run via `python3 -m unittest discover -s pylens/tests`. Coverage
 includes CLI integration, mandatory cross-artifact tables, zero denominators, publication
 only after reconciliation, preservation of existing reports, unknown outcomes,
 and inventory/acquisition controls. The new CLI was run over all 1,091,733
@@ -124,13 +124,13 @@ git submodule update --init --recursive
 Build a matching-runtime native bundle from the pinned submodule:
 
 ```bash
-python3 PycLens/scripts/build_rq1_native.py \
+python3 pylens/scripts/build_rq1_native.py \
   --python /usr/bin/python3.12 \
-  --build PycLens/.work-tmp/callgraph-build-312 \
-  --out-dir PycLens/.work-tmp/callgraph-native-312
+  --build pylens/.work-tmp/callgraph-build-312 \
+  --out-dir pylens/.work-tmp/callgraph-native-312
 
-python3 PycLens/scripts/validate_rq1_native.py \
-  --native-dir PycLens/.work-tmp/callgraph-native-312
+python3 pylens/scripts/validate_rq1_native.py \
+  --native-dir pylens/.work-tmp/callgraph-native-312
 ```
 
 The local bundle was tested with CPython 3.12.3 and CPyGraph revision
@@ -142,10 +142,10 @@ malformed bytecode, native failures and timeouts remain explicit outcomes.
 Use the existing statistics command, choosing a new output to preserve frozen reports:
 
 ```bash
-python3 PycLens/src/cli.py rq1-statistics \
-  --data-dir PycLens/data/campaigns/rq1-end-2026-07-25 \
-  --out-dir PycLens/data/campaigns/rq1-end-2026-07-25/rq1-statistics-v2 \
-  --native-dir PycLens/.work-tmp/callgraph-native-312 --workers 12
+python3 pylens/src/cli.py rq1-statistics \
+  --data-dir data/campaigns/rq1-end-2026-07-25 \
+  --out-dir data/campaigns/rq1-end-2026-07-25/rq1-statistics-v2 \
+  --native-dir pylens/.work-tmp/callgraph-native-312 --workers 12
 ```
 
 Workers use bubblewrap namespaces, no network, no host home or repository mount,

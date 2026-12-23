@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOL_DIR="$ROOT_DIR/PycLens"
+TOOL_DIR="$ROOT_DIR/pylens"
 HONGGFUZZ_HOME="$ROOT_DIR/honggfuzz"
 
 echo "[buildtool] build honggfuzz"

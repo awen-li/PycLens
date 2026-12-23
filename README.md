@@ -2,7 +2,7 @@
 
 This directory contains `PycLens`, a Python package for quickly testing
 whether Python package artifacts contain bytecode. The package lives under
-`PycLens/`.
+`pylens/`.
 
 ## Components
 
@@ -21,7 +21,7 @@ whether Python package artifacts contain bytecode. The package lives under
 Install the tool in editable mode:
 
 ```bash
-python3 -m pip install -e PycLens
+python3 -m pip install -e pylens
 ```
 
 Create a package list:
@@ -111,3 +111,11 @@ Key columns in `bytecode_scan.csv`:
 - `has_bytecode`: whether the artifact contains bytecode evidence.
 - `has_dynamic_loading`: whether static source patterns suggest dynamic loading
   of bytecode or code objects.
+
+## Repository layout
+
+- `pylens/`: implementation, scripts, tests, and native CPyGraph integration.
+- `CPyGraph/`: pinned analysis-engine submodule.
+- `data/`: study inputs, downloaded artifacts, and results. Large campaigns stay local.
+
+Run study commands from this repository root so the default `data/` resolves here.

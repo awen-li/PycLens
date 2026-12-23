@@ -106,7 +106,7 @@ def main():
     if not db.execute("SELECT 1 FROM meta WHERE key='plan_complete'").fetchone():
         selected = None
         if args.mode == "diagnostics":
-            targets = code_root / "data/rq2/rq2_denominator_artifacts.csv"
+            targets = code_root.parent / "data/rq2/rq2_denominator_artifacts.csv"
             with targets.open(newline="") as stream:
                 known = {r.get("artifact", r.get("filename", "")) for r in csv.DictReader(stream)}
             largest = []

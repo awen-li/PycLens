@@ -1,3 +1,3 @@
-[submodule "PycLens/third_party/CPyGraph"]
-	path = PycLens/third_party/CPyGraph
+[submodule "CPyGraph"]
+	path = CPyGraph
 	url = https://github.com/awen-li/CPyGraph.git

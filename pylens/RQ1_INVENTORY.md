@@ -37,7 +37,7 @@ These are pilot observations, not census estimates or final paper results.
 Evidence lives in `data/campaigns/rq1-end-2026-07-25/rq1-inventory-pilot/`:
 `settings.json`, `plan.json`, `status.json` and per-artifact `results/*.json`.
 
-Validation: 30 tests pass via `python3 -m unittest discover -s PycLens/tests`
+Validation: 30 tests pass via `python3 -m unittest discover -s pylens/tests`
 from the repository root. Controls cover empty caches, duplicate bytecode and
 source entries, tagged caches, malformed archives/headers, member CRC failures,
 size limits, path traversal and tar links, alongside collection/audit tests.

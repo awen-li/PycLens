@@ -5,7 +5,7 @@ distributed artifact independently and measure artifact-local source candidates.
 Cross-artifact source matching is optional/deferred; a companion sdist never
 makes a wheel locally source-present. The packaged `rq1-statistics` component
 is complete for this scope and has run over the validated inventory. See
-`PycLens/RQ1_STATISTICS.md`. Loading eligibility remains unmeasured and must not
+`pylens/RQ1_STATISTICS.md`. Loading eligibility remains unmeasured and must not
 be inferred from these counts. This clarification supersedes earlier references
 that make cross-artifact matching mandatory for primary inventory statistics.
 Subsequent clarification: cross-artifact **availability tables are mandatory**
@@ -13,7 +13,7 @@ in every statistics report. The CLI no longer offers an opt-in flag. This
 requires same-release wheel/sdist accounting, including negative artifacts;
 it does not change artifact-local source counts or establish source-member
 correspondence. The latest generated tables are in
-`PycLens/data/campaigns/rq1-end-2026-07-25/rq1-statistics-required-pairs/`.
+`data/campaigns/rq1-end-2026-07-25/rq1-statistics-required-pairs/`.
 
 Updated 2026-12-19 from the author-supplied **PycLens Design and Implementation
 guide v1.0**. Its four questions supersede the earlier three-question revision
@@ -91,12 +91,12 @@ explicit ambiguity, unsupported versions and failures. CPython 3.12 is verified
 against authored controls. Reachability traverses the call graph from all supplied module initializers
 plus optional declared entry functions. No path means unresolved, not proven
 unreachable; runtime loading eligibility remains outside scope. Full-corpus enrichment is pending.
-See `PycLens/RQ1_STATISTICS.md` for reproducible commands and evidence boundaries.
+See `pylens/RQ1_STATISTICS.md` for reproducible commands and evidence boundaries.
 
 The public interface remains `rq1-statistics`. Source matching and static analysis
 are internal stages, with one report and no separate refinement command.
 
-CPyGraph is pinned as the `PycLens/third_party/CPyGraph` submodule. The small
+CPyGraph is pinned as the `CPyGraph` submodule. The small
 internal component builds explicit bytecode-module views and traverses native CG
 facts; native objects stay in the isolated worker. The verified pin is
 `d99116c3c4302170568ed487f1bbff3dabed9971` (CPython 3.12 controls).

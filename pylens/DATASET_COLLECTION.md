@@ -39,7 +39,7 @@ No corpus code is imported or executed by repository verification.
 API contracts: https://docs.github.com/en/rest/repos/repos and
 https://docs.gitlab.com/api/projects/.
 
-Validation: `python3 -m unittest discover -s PycLens/tests -p test_repository_metadata.py`
+Validation: `python3 -m unittest discover -s pylens/tests -p test_repository_metadata.py`
 from the repository root. Tests mock network access.
 
 The user-authorized eight-worker collection launched December 19, 2026 (local
